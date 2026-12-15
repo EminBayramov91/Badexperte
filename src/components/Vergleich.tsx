@@ -1,0 +1,148 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import { KLASSEN, euro, modell, type Modell } from "@/lib/katalog";
+import { setze, useProjekt, vergleichen } from "@/lib/projekt";
+
+import { Foto, KNOPF, RAHMEN } from "./Teile";
+
+/* Leiste am unteren Rand, sobald ein Bad markiert ist, und der Vergleich
+   selbst. Auf dem Telefon steht hier sonst die Hauptaktion. */
+export function Vergleichsleiste() {
+  const { vergleich, vergleichOffen } = useProjekt();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const pfad = usePathname();
+  const [imFormular, setImFormular] = useState(false);
+  const baeder = vergleich.map((s) => modell(s)).filter((m): m is Modell => !!m);
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (vergleichOffen && !d.open) d.showModal();
+    if (!vergleichOffen && d.open) d.close();
+  }, [vergleichOffen]);
+
+  /* Neben dem Formular braucht es keine zweite Anfrage-Taste */
+  useEffect(() => {
+    const ziel = document.getElementById("anfrage");
+    if (!ziel) return;
+    const b = new IntersectionObserver(([e]) => setImFormular(e.isIntersecting));
+    b.observe(ziel);
+    return () => {
+      b.disconnect();
+      setImFormular(false);
+    };
+  }, [pfad]);
+
+  const anfragen = (m: Modell) => {
+    setze({ modell: m.slug, vergleichOffen: false });
+    router.push("/#anfrage");
+  };
+
+  const zeilen: [string, (m: Modell) => string][] = [
+    ["Beispielpreis", (m) => euro(m.preis)],
+    ["Klasse", (m) => m.klasse],
+    ["Ausstattung", (m) => KLASSEN.find((k) => k.name === m.klasse)!.text],
+    ["Raumgröße", (m) => m.raum],
+    ["Dusche/Wanne", (m) => m.art],
+    ["Stil", (m) => m.stil],
+    ["Sanitär & Elektro", () => "nach Prüfung"],
+  ];
+
+  return (
+    <>
+      {baeder.length > 0 ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-lime bg-navy text-white">
+          <div className={`${RAHMEN} flex items-center justify-between gap-4 py-2.5`}>
+            <p aria-live="polite" className="min-w-0 truncate font-semibold">
+              {baeder.length} von 3<span className="hidden sm:inline">: {baeder.map((m) => `Bad ${m.name}`).join(", ")}</span>
+            </p>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+              <button className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => setze({ vergleich: [] })} type="button">
+                Leeren
+              </button>
+              <button className={KNOPF} disabled={baeder.length < 2} onClick={() => setze({ vergleichOffen: true })} type="button">
+                {baeder.length < 2 ? "Noch eins wählen" : "Auswahl vergleichen"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : imFormular ? null : (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linie bg-white p-3 sm:hidden">
+          <button className={`${KNOPF} w-full`} onClick={() => router.push("/#anfrage")} type="button">
+            Mein Wunschbad anfragen
+          </button>
+        </div>
+      )}
+
+      <dialog
+        aria-labelledby="vergleich-titel"
+        className="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-1.5rem))] overflow-auto rounded-[14px] bg-white p-4 text-navy sm:p-8"
+        onClose={() => setze({ vergleichOffen: false })}
+        ref={dialog}
+      >
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="kopf text-[1.8rem]" id="vergleich-titel">
+            Badvergleich
+          </h2>
+          <button className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => setze({ vergleichOffen: false })} type="button">
+            Schließen
+          </button>
+        </div>
+        {baeder.length > 0 ? (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[560px] table-fixed border-collapse text-left align-top">
+              <thead>
+                <tr>
+                  <th className="w-[112px] sm:w-[160px]">
+                    <span className="sr-only">Merkmal</span>
+                  </th>
+                  {baeder.map((m) => (
+                    <th className="px-2 pb-3 align-top" key={m.slug} scope="col">
+                      <span className="relative block aspect-[4/3] overflow-hidden rounded-foto">
+                        <Foto bild={m.bild} sizes="300px" />
+                      </span>
+                      <span className="kopf mt-2 block text-[1.35rem]">Bad {m.name}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {zeilen.map(([t, wert]) => (
+                  <tr className="border-t border-linie" key={t}>
+                    <th className="py-2.5 pr-2 align-top text-sm font-semibold text-leise" scope="row">
+                      {t}
+                    </th>
+                    {baeder.map((m) => (
+                      <td className={`px-2 py-2.5 align-top ${t === "Beispielpreis" ? "kopf text-[1.3rem]" : ""}`} key={m.slug}>
+                        {wert(m)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+                <tr className="border-t border-linie">
+                  <td />
+                  {baeder.map((m) => (
+                    <td className="px-2 pt-4 align-top" key={m.slug}>
+                      <button className={`${KNOPF} w-full`} onClick={() => anfragen(m)} type="button">
+                        Bad {m.name} anfragen
+                      </button>
+                      <button className="mt-1 min-h-11 w-full text-sm font-semibold underline underline-offset-4" onClick={() => vergleichen(m.slug)} type="button">
+                        Entfernen
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-4">Wähle bis zu drei Bäder aus.</p>
+        )}
+      </dialog>
+    </>
+  );
+}
