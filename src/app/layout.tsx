@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Gabarito, Instrument_Sans } from "next/font/google";
 
+import { NurWebsite } from "@/components/NurWebsite";
 import { Fusszeile, Kopfzeile } from "@/components/Rahmen";
 import { SanfteKlappen } from "@/components/SanfteKlappen";
 import { Vergleichsleiste } from "@/components/Vergleich";
@@ -37,10 +38,14 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
         <a className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-3 focus:font-bold" href="#inhalt">
           Zum Inhalt springen
         </a>
-        <Kopfzeile />
+        <NurWebsite>
+          <Kopfzeile />
+        </NurWebsite>
         {children}
-        <Fusszeile />
-        <Vergleichsleiste />
+        <NurWebsite>
+          <Fusszeile />
+          <Vergleichsleiste />
+        </NurWebsite>
         <SanfteKlappen />
       </body>
     </html>
