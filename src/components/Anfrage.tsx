@@ -3,16 +3,19 @@
 import { useRef, useState } from "react";
 
 import { DATENSCHUTZ, TELEFON, TELEFON_LINK } from "@/lib/inhalt";
-import { AUSSTATTUNG_HINWEIS, KOLLEKTIONEN, MODELLE, RAUMGROESSEN, RAUM_OFFEN, euro, modell, preis } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, KOLLEKTIONEN, MODELLE, RAUMGROESSEN, RAUM_OFFEN, enthalten, euro, modell, preis } from "@/lib/katalog";
 import { setze, upgrade, useProjekt } from "@/lib/projekt";
 
-import { FELD, Foto, KNOPF } from "./Teile";
+import { Badbild } from "./Raumbild";
+import { FELD, KNOPF } from "./Teile";
 
 type Fehler = Partial<Record<"name" | "plz" | "telefon" | "datenschutz", string>>;
 
 export function Anfrage() {
   const p = useProjekt();
   const m = modell(p.modell);
+  /* was das gewählte Bad schon hat, ist kein Sonderwunsch mehr */
+  const wuensche = p.upgrades.filter((u) => !enthalten(m, u));
   const [fehler, setFehler] = useState<Fehler>({});
   const [meldung, setMeldung] = useState("");
   const [status, setStatus] = useState<"offen" | "sendet" | "fertig">("offen");
@@ -59,7 +62,7 @@ export function Anfrage() {
           projekt: {
             modell: p.modell,
             raum: p.raum,
-            upgrades: p.upgrades,
+            upgrades: wuensche,
             favoriten: p.favoriten,
             vergleich: p.vergleich,
             beratung: p.beratung,
@@ -111,7 +114,7 @@ export function Anfrage() {
       <div className="flex items-center gap-4 rounded-foto bg-hell p-3">
         {m && (
           <span className="relative block h-20 w-24 shrink-0 overflow-hidden rounded-[7px]">
-            <Foto bild={m.bild} sizes="96px" />
+            <Badbild m={m} rand="p-1" sizes="96px" />
           </span>
         )}
         <p aria-live="polite">
@@ -147,11 +150,11 @@ export function Anfrage() {
         </label>
       </div>
 
-      {p.upgrades.length > 0 && (
+      {wuensche.length > 0 && (
         <div className="mt-4">
           <p className="font-semibold">Deine Sonderwünsche</p>
           <ul className="mt-1.5 flex flex-wrap gap-2">
-            {p.upgrades.map((u) => (
+            {wuensche.map((u) => (
               <li key={u}>
                 <button aria-label={`${u} entfernen`} className="inline-flex min-h-11 items-center gap-2 rounded-knopf bg-hell px-3 text-sm font-semibold hover:bg-buehne" onClick={() => upgrade(u)} type="button">
                   {u} <span aria-hidden="true">×</span>

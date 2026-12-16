@@ -6,7 +6,7 @@ import { Ausstattungspreis } from "@/components/Badbuehne";
 import { Badraum } from "@/components/Badraum";
 import { Einbau } from "@/components/Einbau";
 import { Herzknopf, Karte, Vergleichshaken } from "@/components/Kollektion";
-import { Foto, RAHMEN } from "@/components/Teile";
+import { RAHMEN } from "@/components/Teile";
 import { AnfrageKnopf, Erweiterungen } from "@/components/Wuensche";
 import { MODELLE, flaeche, groesse, kollektion, modell, raummass } from "@/lib/katalog";
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical: `/bad/${m.slug}` },
     /* Entwürfe nie indexieren, auch wenn die Startseite schon freigegeben ist */
     ...(m.status === "draft" ? { robots: { index: false, follow: true } } : {}),
-    openGraph: { images: [m.bild.src] },
+    ...(m.bild ? { openGraph: { images: [m.bild.src] } } : {}),
   };
 }
 
@@ -80,16 +80,6 @@ export default async function Badseite({ params }: { params: Promise<{ slug: str
         <div className="mt-10">
           <Badraum m={m} />
         </div>
-
-        <figure className="mt-8 grid items-center gap-5 sm:grid-cols-[minmax(0,320px)_1fr] sm:gap-8">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-foto bg-linie">
-            <Foto bild={m.bild} sizes="(min-width: 640px) 320px, 100vw" />
-          </div>
-          <figcaption className="max-w-[520px]">
-            <strong className="block">Beispielfoto</strong>
-            So kann ein neues Bad wirken. Raum und Produkte auf dem Foto sind andere als im Paket.
-          </figcaption>
-        </figure>
       </div>
 
       <section className="border-t border-linie py-16 sm:py-20">
@@ -102,7 +92,7 @@ export default async function Badseite({ params }: { params: Promise<{ slug: str
         <div className={RAHMEN}>
           <h2 className="kopf text-[2rem]">Sonderwünsche</h2>
           <p className="mt-1.5">Nicht im Ausstattungspreis enthalten. Wähle aus, was dir wichtig ist, wir prüfen es beim Aufmaß.</p>
-          <Erweiterungen />
+          <Erweiterungen slug={m.slug} />
         </div>
       </section>
 

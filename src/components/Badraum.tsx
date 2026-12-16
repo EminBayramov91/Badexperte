@@ -1,54 +1,22 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
-import { flaeche, raummass, stueckliste, type Modell, type Zeile } from "@/lib/katalog";
+import { flaeche, menge, raummass, stueckliste, type Modell, type Zeile } from "@/lib/katalog";
 import { KATEGORIEN } from "@/lib/produkte";
-import { zeichne, type Flaeche, type P2, type Planform, type Zeichnung } from "@/lib/raum";
+import { zeichne, type P2, type Planform, type Zeichnung } from "@/lib/raum";
 
-import { KONTUR } from "./Teile";
+import { Raumbild, punkte } from "./Raumbild";
+import { Foto, KONTUR } from "./Teile";
 
 /* ---------------------------------------------------------------------------
    Das begehbare Musterbad: Raumansicht mit nummerierten Punkten, Grundriss,
    Produktkarte und die sortierte Übersicht. Alles hängt an einer Auswahl:
    Punkt, Grundriss und Liste zeigen immer dasselbe Produkt.
 
-   Sobald freigegebene Visualisierungen da sind, ersetzen sie die Zeichnung.
+   Hat ein Bad eine Visualisierung, sitzen die Punkte darauf. Sonst steht
+   hier das gezeichnete Raummodell.
 --------------------------------------------------------------------------- */
-
-const punkte = (p: P2[]) => p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-
-function Flaechen({ f, projiziere }: { f: Flaeche[]; projiziere: Zeichnung["projiziere"] }) {
-  return f.map((x, i) => {
-    const p = punkte(x.p.map(projiziere));
-    const stil = { stroke: x.linie ?? "none", strokeWidth: x.staerke, opacity: x.deckkraft, strokeLinejoin: "round" as const };
-    return x.offen ? <polyline fill="none" key={i} points={p} {...stil} /> : <polygon fill={x.farbe} key={i} points={p} {...stil} />;
-  });
-}
-
-function Raumbild({ z, titel }: { z: Zeichnung; titel: string }) {
-  const id = useId();
-  const { x, y, b, h } = z.rahmen;
-  const f = (liste: Flaeche[]) => <Flaechen f={liste} projiziere={z.projiziere} />;
-  return (
-    <svg aria-label={titel} className="block h-auto w-full" role="img" viewBox={`${x.toFixed(1)} ${y.toFixed(1)} ${b.toFixed(1)} ${h.toFixed(1)}`}>
-      <filter height="140%" id={id} width="140%" x="-20%" y="-20%">
-        <feGaussianBlur stdDeviation="5" />
-      </filter>
-      {f(z.huelle)}
-      {f(z.fugen)}
-      {f(z.wandbild)}
-      <polygon fill="#fff" filter={`url(#${id})`} opacity="0.3" points={punkte(z.licht.map(z.projiziere))} />
-      <g fill="#2a2622" filter={`url(#${id})`} opacity="0.26">
-        {z.schatten.map((s, i) => (
-          <polygon key={i} points={punkte(s.map(z.projiziere))} />
-        ))}
-      </g>
-      {f(z.flaechen)}
-      {f(z.schnitt)}
-    </svg>
-  );
-}
 
 function Form({ f }: { f: Planform }) {
   const stil = { stroke: f.linie ?? "#6b6459", strokeWidth: f.staerke ?? 1 };
@@ -109,7 +77,7 @@ function Produktkarte({ p, anzahl, waehle }: { p: Zeile; anzahl: number; waehle:
       ["KBN", x?.kbn],
       ["Maße", p.masse],
       ["Farbe", x?.farbe],
-      ["Menge", x && p.kategorie !== "Wand- und Bodenelemente" ? `${p.menge} Stück` : "nach Aufmaß"],
+      ["Menge", menge(p)],
     ] as [string, string | undefined][]
   ).filter(([, w]) => w);
   return (
@@ -120,7 +88,7 @@ function Produktkarte({ p, anzahl, waehle }: { p: Zeile; anzahl: number; waehle:
           {p.kategorie}
         </p>
         <h4 className="kopf mt-3 text-[1.35rem]">{p.name}</h4>
-        {p.option && <p className="mt-1.5 text-sm font-semibold">Option, nicht im Preis enthalten</p>}
+        {p.extra && <p className="mt-1.5 text-sm font-semibold">{p.extra}</p>}
         <dl className="mt-3 text-[0.95rem]">
           {daten.map(([t, w]) => (
             <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] border-t border-linie py-1.5" key={t}>
@@ -134,7 +102,7 @@ function Produktkarte({ p, anzahl, waehle }: { p: Zeile; anzahl: number; waehle:
             Produktfoto und Datenblatt bei ELEMENTS
           </a>
         ) : (
-          <p className="mt-3 text-sm text-leise">Die Fliesen suchst du mit uns aus. Eine Artikelnummer gibt es deshalb noch nicht.</p>
+          <p className="mt-3 text-sm text-leise">{p.ersatz?.hinweis}</p>
         )}
       </div>
       <div className="mt-3 flex gap-2">
@@ -155,30 +123,41 @@ export function Badraum({ m }: { m: Modell }) {
   const [aktiv, setAktiv] = useState(1);
   const buehne = useRef<HTMLDivElement>(null);
   const { x, y, b, h } = z.rahmen;
+  const bild = m.bild;
+  const verhaeltnis = bild ? 1.5 * bild.schnitt : b / h;
+
+  /** Stelle eines Punkts im sichtbaren Ausschnitt, in Prozent */
+  const stelle = (p: Zeile): P2 => {
+    if (bild && p.foto) return [(p.foto[0] - 50) / bild.schnitt + 50, p.foto[1]];
+    const [px, py] = z.projiziere(p.punkt);
+    return [((px - x) / b) * 100, ((py - y) / h) * 100];
+  };
 
   const ausListe = (nr: number) => {
     setAktiv(nr);
     buehne.current?.scrollIntoView({ block: "start" });
+    /* der Tastaturfokus geht mit nach oben, sonst springt die nächste Taste zurück */
+    buehne.current?.querySelector<HTMLButtonElement>(`[data-punkt="${nr}"]`)?.focus({ preventScroll: true });
   };
 
   return (
     <div>
       <div className="grid scroll-mt-[84px] gap-5 lg:grid-cols-[minmax(0,1fr)_360px]" ref={buehne}>
-        <figure className="flex flex-col rounded-foto bg-buehne p-3 sm:p-6">
-          <div className="relative m-auto w-full" style={{ maxWidth: Math.round((720 * b) / h) }}>
-            <Raumbild titel={`Raummodell von Bad ${m.name}: ${m.text}`} z={z} />
+        <figure className={`flex flex-col rounded-foto bg-buehne lg:sticky lg:top-[84px] lg:self-start ${bild ? "overflow-hidden" : "p-3 sm:p-6"}`}>
+          <div className="relative m-auto w-full" style={{ aspectRatio: verhaeltnis, maxWidth: Math.round(720 * verhaeltnis) }}>
+            {bild ? <Foto bild={bild} sizes="(min-width: 1280px) 900px, 130vw" /> : <Raumbild titel={`Raummodell von Bad ${m.name}: ${m.text}`} z={z} />}
             {zeilen.map((p) => {
-              const [px, py] = z.projiziere(p.punkt);
+              const [links, oben] = stelle(p);
               const an = p.nr === aktiv;
               return (
                 <button
                   aria-label={`${p.nr}: ${p.name}`}
                   aria-pressed={an}
-                  className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-anthrazit text-[0.8rem] font-bold text-anthrazit transition-transform after:absolute after:-inset-1.5 hover:scale-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-anthrazit ${an ? "z-10 h-9 w-9 bg-lime shadow-[0_0_0_4px_rgb(255_255_255/0.75)]" : "h-6 w-6 bg-white min-[400px]:h-7 min-[400px]:w-7"}`}
+                  className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-anthrazit text-[0.8rem] font-bold text-anthrazit transition-transform after:absolute after:-inset-1.5 hover:scale-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-anthrazit ${an ? "z-10 h-7 w-7 bg-lime shadow-[0_0_0_2px_#fff] sm:h-9 sm:w-9 sm:shadow-[0_0_0_4px_rgb(255_255_255/0.75)]" : "h-6 w-6 bg-white min-[400px]:h-7 min-[400px]:w-7"}`}
                   data-punkt={p.nr}
                   key={p.nr}
                   onClick={() => setAktiv(p.nr)}
-                  style={{ left: `${((px - x) / b) * 100}%`, top: `${((py - y) / h) * 100}%` }}
+                  style={{ left: `${links}%`, top: `${oben}%` }}
                   type="button"
                 >
                   {p.nr}
@@ -186,7 +165,10 @@ export function Badraum({ m }: { m: Modell }) {
               );
             })}
           </div>
-          <figcaption className="mt-3 text-sm text-leise">Musterbad als Raummodell, maßstäblich gezeichnet. Kein Foto. Tippe auf eine Nummer.</figcaption>
+          <figcaption className={`text-sm text-leise ${bild ? "bg-white pt-3" : "mt-3"}`}>
+            {bild ? "Visualisierung eines Musterbads, kein Foto. Einzelne Produkte können leicht abweichen, es gilt die Liste. " : "Musterbad als Raummodell, maßstäblich gezeichnet. Kein Foto. "}
+            Tippe auf eine Nummer.
+          </figcaption>
         </figure>
 
         <div className="flex flex-col gap-5">
@@ -201,6 +183,23 @@ export function Badraum({ m }: { m: Modell }) {
           </figure>
         </div>
       </div>
+
+      {m.ansichten && (
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+          {m.ansichten.map((a) => (
+            <li key={a.src}>
+              <figure>
+                <div className="relative aspect-[3/2] overflow-hidden rounded-foto bg-buehne">
+                  <Foto bild={a} sizes="(min-width: 1280px) 620px, (min-width: 640px) 50vw, 100vw" />
+                </div>
+                <figcaption className="mt-2.5 text-sm text-leise">
+                  <span className="font-bold text-anthrazit">{a.titel}</span> · Visualisierung
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <h3 className="kopf mt-10 text-[1.6rem]">Alles in Bad {m.name}</h3>
       <div className="mt-4 gap-x-10 md:columns-2 xl:columns-3">
@@ -223,13 +222,14 @@ export function Badraum({ m }: { m: Modell }) {
                       <span className="mt-0.5 flex h-7 min-w-7 items-center justify-center rounded-full border-[1.5px] border-anthrazit text-[0.8rem] font-bold group-hover:bg-hell group-aria-pressed:bg-lime">{p.nr}</span>
                       <span className="min-w-0">
                         <span className="block font-semibold leading-snug group-hover:underline">
-                          {p.menge > 1 && p.kategorie !== "Wand- und Bodenelemente" ? `${p.menge} × ` : ""}
+                          {p.menge > 1 && !p.einheit ? `${p.menge} × ` : ""}
                           {p.name}
                         </span>
                         <span className="block text-sm text-leise">
                           {p.masse}
-                          {p.option && <strong className="text-anthrazit"> · Option, nicht im Preis</strong>}
+                          {p.einheit && `, ${menge(p)}`}
                         </span>
+                        {p.extra && <strong className="block text-sm font-semibold">{p.extra}</strong>}
                       </span>
                     </button>
                   </li>

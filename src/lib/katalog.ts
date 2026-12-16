@@ -27,14 +27,19 @@ export interface Bild {
 export interface Posten {
   /** Artikelnummer; fehlt sie, ist das Produkt noch nicht ausgewählt */
   kbn?: string;
-  ersatz?: { kategorie: Kategorie; name: string; masse: string };
+  ersatz?: { kategorie: Kategorie; name: string; masse: string; hinweis: string };
+  /** Menge für den Musterraum; 0 heißt: erst nach dem Aufmaß */
   menge: number;
+  /** ohne Angabe „Stück“ */
+  einheit?: string;
   /** Stelle des nummerierten Punkts in der Raumansicht, in cm */
   punkt: P3;
+  /** Stelle auf der Visualisierung, in Prozent von links und oben */
+  foto?: P2;
   /** Stelle im Grundriss, nur für Dinge, die dort zu sehen sind */
   plan?: P2;
-  /** Option: nicht im Preis enthalten */
-  option?: boolean;
+  /** Gehört nicht zum Preis: der Grund steht so auf Karte, Liste und in der Mail */
+  extra?: string;
 }
 
 export interface Modell {
@@ -46,7 +51,13 @@ export interface Modell {
   stil: Stil;
   status: "draft" | "freigegeben";
   text: string;
-  bild: Bild;
+  /** Visualisierung genau dieses Bads; fehlt sie, zeigen alle Karten das Raummodell */
+  bild?: Bild & {
+    /** Anteil der Bildbreite, den der Raum einnimmt; der Rand daneben wird abgeschnitten */
+    schnitt: number;
+  };
+  /** Zweiter Blick und Detail, stehen auf der Badseite unter dem Hauptbild */
+  ansichten?: (Bild & { titel: string })[];
   raum: Raum;
   posten: Posten[];
 }
@@ -68,11 +79,23 @@ export const KOLLEKTIONEN: Kollektion[] = [
   { klasse: "Premium", name: "LIEBLINGSBAD", groesse: "über 6 m²", preis: 24999, text: "Für große Bäder. Wanne, eigene Dusche und ein breiter Waschplatz." },
 ];
 
-const FLIESEN = (masse: string, punkt: P3): Posten => ({
-  ersatz: { kategorie: "Wand- und Bodenelemente", name: "Wand- und Bodenfliesen", masse },
-  menge: 1,
+/* Ein fester Preis verlangt feste Produkte und Mengen. Die Fliesen sind noch
+   nicht ausgewählt, die Nische wird gebaut: beides zählt deshalb nicht dazu. */
+const FLIESEN = (masse: string, punkt: P3, foto: P2, name = "Wand- und Bodenfliesen"): Posten => ({
+  ersatz: { kategorie: "Wand- und Bodenelemente", name, masse, hinweis: "Die Fliesen suchst du mit uns aus. Menge und Preis stehen nach dem Aufmaß in deinem Angebot." },
+  menge: 0,
   punkt,
+  foto,
+  extra: "Noch nicht im Preis enthalten",
 });
+
+const NISCHE: Posten = {
+  ersatz: { kategorie: "Licht", name: "Beleuchtete Wandnische", masse: "60 × 24 cm", hinweis: "Die Nische bauen wir beim Einbau in die Wand. Preis und Ausführung stehen in deinem Angebot." },
+  menge: 1,
+  punkt: [252, 0, 124],
+  foto: [64.2, 34.8],
+  extra: "Gehört zum Einbau, nicht im Preis enthalten",
+};
 
 export const MODELLE: Modell[] = [
   {
@@ -84,7 +107,11 @@ export const MODELLE: Modell[] = [
     stil: "Warm",
     status: "draft",
     text: "Dusche über Eck, WC unter dem Fenster und ein flacher Waschplatz. Boden in Eichenoptik.",
-    bild: { src: "/bilder/modelle/luna.webp", alt: "Kleines Bad mit Eckdusche aus Glas, wandhängendem WC und weißen Fliesen", fokus: "50% 62%" },
+    bild: { src: "/bilder/musterbad/luna.webp", alt: "Visualisierung von Bad Luna: Eckdusche links, WC unter dem Fenster, Waschtisch an der linken Wand", schnitt: 0.62 },
+    ansichten: [
+      { src: "/bilder/musterbad/luna-blick2.webp", titel: "Blick zur Tür", alt: "Visualisierung von Bad Luna, Blick zur Tür: Waschtisch mit Lichtspiegel rechts, Handtuchhalter links" },
+      { src: "/bilder/musterbad/luna-detail.webp", titel: "Der Waschplatz", alt: "Visualisierung von Bad Luna: Waschtisch mit Armatur und Lichtspiegel aus der Nähe, dahinter die Dusche" },
+    ],
     raum: {
       b: 150,
       t: 200,
@@ -110,22 +137,22 @@ export const MODELLE: Modell[] = [
       ],
     },
     posten: [
-      { kbn: "V3DE60KT", menge: 1, punkt: [30, 160, 78], plan: [12, 145] },
-      { kbn: "ESM", menge: 1, punkt: [8, 145, 104] },
-      { kbn: "CLDSO", menge: 1, punkt: [10, 42, 108], plan: [12, 42] },
-      { kbn: "V42KB31R", menge: 1, punkt: [44, 42, 204] },
-      { kbn: "V32HB3R", menge: 1, punkt: [14, 52, 164] },
-      { kbn: "V3DESETWCKOSVT", menge: 1, punkt: [115, 50, 36], plan: [115, 40] },
-      { kbn: "V1TRENTCH", menge: 1, punkt: [115, 13, 103] },
-      { kbn: "V3M9080SP", menge: 1, punkt: [40, 60, 3], plan: [40, 66] },
-      { kbn: "V32FE80PHL", menge: 1, punkt: [58, 90, 60], plan: [40, 90] },
-      { kbn: "V32FE90PHL", menge: 1, punkt: [80, 60, 130], plan: [80, 45] },
-      { kbn: "V3DEWCSET", menge: 1, punkt: [146, 14, 60] },
-      { kbn: "V3DEBH60", menge: 1, punkt: [146, 158, 112], plan: [146, 135] },
-      { kbn: "V3LSP6080U", menge: 1, punkt: [3, 145, 158] },
-      { kbn: "V3WV01", menge: 2, punkt: [40, 0, 118] },
-      { kbn: "V5FB05", menge: 1, punkt: [100, 170, 0], plan: [100, 150] },
-      FLIESEN("Hell und warm, Auswahl folgt", [148, 180, 165]),
+      { kbn: "V3DE60KT", menge: 1, punkt: [30, 160, 78], foto: [32.3, 63.8], plan: [12, 145] },
+      { kbn: "ESM", menge: 1, punkt: [8, 145, 104], foto: [27.2, 54.2] },
+      { kbn: "CLDSO", menge: 1, punkt: [10, 42, 108], foto: [35.5, 42.4], plan: [12, 42] },
+      { kbn: "V42KB31R", menge: 1, punkt: [44, 42, 204], foto: [43.6, 11.8] },
+      { kbn: "V32HB3R", menge: 1, punkt: [14, 52, 164], foto: [37, 25.4] },
+      { kbn: "V3DESETWCKOSVT", menge: 1, punkt: [115, 50, 36], foto: [59.5, 65.7], plan: [115, 40] },
+      { kbn: "V1TRENTCH", menge: 1, punkt: [115, 13, 103], foto: [59.3, 45.3] },
+      { kbn: "V3M9080SP", menge: 1, punkt: [40, 60, 3], foto: [46.3, 74.3], plan: [40, 66] },
+      { kbn: "V32FE80PHL", menge: 1, punkt: [58, 90, 60], foto: [41.9, 57.4], plan: [40, 90] },
+      { kbn: "V32FE90PHL", menge: 1, punkt: [80, 60, 130], foto: [51.5, 35.7], plan: [80, 45] },
+      { kbn: "V3DEWCSET", menge: 1, punkt: [146, 14, 60], foto: [66, 66.3] },
+      { kbn: "V3DEBH60", menge: 1, punkt: [146, 158, 112], foto: [73.1, 51], plan: [146, 135] },
+      { kbn: "V3LSP6080U", menge: 1, punkt: [3, 145, 158], foto: [27.2, 28.7] },
+      { kbn: "V3WV01", menge: 2, einheit: "Platten", punkt: [40, 0, 118], foto: [45.8, 32] },
+      { kbn: "V5FB05", menge: 2, einheit: "Pakete", punkt: [100, 170, 0], foto: [50.2, 89.3], plan: [100, 150] },
+      FLIESEN("Hell und warm, Auswahl folgt", [148, 180, 165], [72.3, 25.5], "Wandfliesen"),
     ],
   },
   {
@@ -137,7 +164,11 @@ export const MODELLE: Modell[] = [
     stil: "Hell",
     status: "draft",
     text: "Tür an der langen Seite, Dusche rechts. Der Waschplatz hat zwei Schubladen.",
-    bild: { src: "/bilder/modelle/emma.webp", alt: "Helles Bad mit Waschtisch, WC und Glasdusche auf dunklem Fliesenboden", fokus: "50% 58%" },
+    bild: { src: "/bilder/musterbad/emma.webp", alt: "Visualisierung von Bad Emma: Waschtisch links, WC unter dem Fenster, Eckdusche rechts", schnitt: 0.78 },
+    ansichten: [
+      { src: "/bilder/musterbad/emma-blick2.webp", titel: "Blick auf den Waschplatz", alt: "Visualisierung von Bad Emma, Blick auf den Waschplatz: weißer Waschtisch mit Lichtspiegel, rechts das WC unter dem Fenster" },
+      { src: "/bilder/musterbad/emma-detail.webp", titel: "Platz in der Schublade", alt: "Visualisierung von Bad Emma: Waschtisch aus der Nähe, die obere Schublade steht offen" },
+    ],
     raum: {
       b: 200,
       t: 150,
@@ -155,27 +186,27 @@ export const MODELLE: Modell[] = [
         { art: "wc", wand: "H", mitte: 84, breite: 36, tiefe: 48, vorwand: [48, 120] },
         { art: "glas", von: [120, 0], bis: [120, 90], unten: 3, oben: 203, tuer: true },
         { art: "glas", von: [120, 90], bis: [200, 90], unten: 3, oben: 203, tuer: true },
-        { art: "waschtisch", wand: "L", von: 70, breite: 60, tiefe: 50, becken: [30], schrank: { hoehe: 50, farbe: "#efeee9", spalten: 1 } },
+        { art: "waschtisch", wand: "L", von: 70, breite: 60, tiefe: 50, becken: [30], frei: 70, schrank: { hoehe: 50, farbe: "#efeee9", spalten: 1 } },
         { art: "spiegel", wand: "L", von: 70, breite: 60 },
         { art: "halter", wand: "L", von: 4 },
       ],
     },
     posten: [
-      { kbn: "VO60M", menge: 1, punkt: [36, 115, 85], plan: [12, 100] },
-      { kbn: "ESM", menge: 1, punkt: [8, 98, 106] },
-      { kbn: "CLDSO", menge: 1, punkt: [190, 42, 108], plan: [188, 42] },
-      { kbn: "V42KB31R", menge: 1, punkt: [156, 42, 204] },
-      { kbn: "V32HB3R", menge: 1, punkt: [186, 52, 164] },
-      { kbn: "V3DESETWCKOSVT", menge: 1, punkt: [84, 50, 36], plan: [84, 40] },
-      { kbn: "V1TRENTCH", menge: 1, punkt: [84, 13, 103] },
-      { kbn: "VOWTUM602B", menge: 1, punkt: [50, 105, 48] },
-      { kbn: "V3M9080SP", menge: 1, punkt: [160, 60, 3], plan: [160, 66] },
-      { kbn: "V32FE80PHL", menge: 1, punkt: [142, 90, 60], plan: [160, 90] },
-      { kbn: "V32FE90PHL", menge: 1, punkt: [120, 60, 130], plan: [120, 45] },
-      { kbn: "V3DEWCSET", menge: 1, punkt: [56, 13, 75] },
-      { kbn: "V3DEBH60", menge: 1, punkt: [5, 18, 96], plan: [5, 34] },
-      { kbn: "V3LSP6080U", menge: 1, punkt: [3, 100, 158] },
-      FLIESEN("Weiß und hellgrau, Auswahl folgt", [100, 125, 0]),
+      { kbn: "VO60M", menge: 1, punkt: [36, 115, 85], foto: [28.5, 57.4], plan: [12, 100] },
+      { kbn: "ESM", menge: 1, punkt: [8, 98, 106], foto: [22.3, 53.3] },
+      { kbn: "CLDSO", menge: 1, punkt: [190, 42, 108], foto: [75, 44.5], plan: [188, 42] },
+      { kbn: "V42KB31R", menge: 1, punkt: [156, 42, 204], foto: [66.8, 12.4] },
+      { kbn: "V32HB3R", menge: 1, punkt: [186, 52, 164], foto: [73.8, 25.8] },
+      { kbn: "V3DESETWCKOSVT", menge: 1, punkt: [84, 50, 36], foto: [46.6, 67.6], plan: [84, 40] },
+      { kbn: "V1TRENTCH", menge: 1, punkt: [84, 13, 103], foto: [46.8, 46.7] },
+      { kbn: "VOWTUM602B", menge: 1, punkt: [50, 105, 48], foto: [32.5, 70] },
+      { kbn: "V3M9080SP", menge: 1, punkt: [160, 60, 3], foto: [66.1, 79.4], plan: [160, 66] },
+      { kbn: "V32FE80PHL", menge: 1, punkt: [142, 90, 60], foto: [68.9, 57.4], plan: [160, 90] },
+      { kbn: "V32FE90PHL", menge: 1, punkt: [120, 60, 130], foto: [57.9, 35.7], plan: [120, 45] },
+      { kbn: "V3DEWCSET", menge: 1, punkt: [56, 13, 75], foto: [54, 68.9] },
+      { kbn: "V3DEBH60", menge: 1, punkt: [5, 18, 96], foto: [28.9, 42.7], plan: [5, 34] },
+      { kbn: "V3LSP6080U", menge: 1, punkt: [3, 100, 158], foto: [21.3, 30.6] },
+      FLIESEN("Weiß und hellgrau, Auswahl folgt", [100, 125, 0], [48.9, 89.3]),
     ],
   },
   {
@@ -187,7 +218,11 @@ export const MODELLE: Modell[] = [
     stil: "Warm",
     status: "draft",
     text: "Eingeflieste Wanne unter dem Fenster, mit Glaswand auch zum Duschen. Möbel in Eichendekor.",
-    bild: { src: "/bilder/modelle/sofia.jpg", alt: "Helles Familienbad mit Badewanne, Sitzbank am Fenster und holzfarbenen Fliesen", fokus: "55% 60%" },
+    bild: { src: "/bilder/musterbad/sofia.webp", alt: "Visualisierung von Bad Sofia: Wanne mit Glaswand unter dem Fenster, WC links, Waschtisch und Schrank in Eiche rechts", schnitt: 0.78 },
+    ansichten: [
+      { src: "/bilder/musterbad/sofia-blick2.webp", titel: "Blick zur Tür", alt: "Visualisierung von Bad Sofia, Blick zur Tür: Schrank und Waschtisch in Eichendekor links, WC rechts" },
+      { src: "/bilder/musterbad/sofia-detail.webp", titel: "Duschen in der Wanne", alt: "Visualisierung von Bad Sofia: Handbrause und Armatur über der Wanne, links die Glaswand" },
+    ],
     raum: {
       b: 200,
       t: 300,
@@ -213,20 +248,20 @@ export const MODELLE: Modell[] = [
       ],
     },
     posten: [
-      { kbn: "VO80M", menge: 1, punkt: [166, 195, 85], plan: [188, 172] },
-      { kbn: "ESM", menge: 1, punkt: [192, 166, 108] },
-      { kbn: "V3DEW", menge: 1, punkt: [32, 34, 78], plan: [10, 38] },
-      { kbn: "V32BG953R", menge: 1, punkt: [12, 60, 150] },
-      { kbn: "V3DESETWCOSVT", menge: 1, punkt: [50, 128, 42], plan: [42, 128] },
-      { kbn: "V1TRENTCH", menge: 1, punkt: [12, 150, 100] },
-      { kbn: "VOWTUM803H", menge: 1, punkt: [150, 172, 50] },
-      { kbn: "VOHHS303RH", menge: 1, punkt: [176, 103, 138], plan: [183, 103] },
-      { kbn: "V3SM170SS", menge: 1, punkt: [110, 45, 52], plan: [95, 38] },
-      { kbn: "AURO2BW5070AHL", menge: 1, punkt: [90, 74, 135], plan: [60, 75] },
-      { kbn: "V3DEWCSET", menge: 1, punkt: [13, 150, 58] },
-      { kbn: "V3DEBH60", menge: 1, punkt: [5, 232, 106], plan: [5, 215] },
-      { kbn: "V3LSP8080U", menge: 1, punkt: [197, 176, 164] },
-      FLIESEN("Sandfarben, Auswahl folgt", [100, 240, 0]),
+      { kbn: "VO80M", menge: 1, punkt: [166, 195, 85], foto: [73.1, 54.6], plan: [188, 172] },
+      { kbn: "ESM", menge: 1, punkt: [192, 166, 108], foto: [79.7, 50.5] },
+      { kbn: "V3DEW", menge: 1, punkt: [32, 34, 78], foto: [32.3, 48.8], plan: [10, 38] },
+      { kbn: "V32BG953R", menge: 1, punkt: [12, 60, 150], foto: [32.5, 23.6] },
+      { kbn: "V3DESETWCOSVT", menge: 1, punkt: [50, 128, 42], foto: [33.2, 68.9], plan: [42, 128] },
+      { kbn: "V1TRENTCH", menge: 1, punkt: [12, 150, 100], foto: [26.7, 45.4] },
+      { kbn: "VOWTUM803H", menge: 1, punkt: [150, 172, 50], foto: [69.7, 67] },
+      { kbn: "VOHHS303RH", menge: 1, punkt: [176, 103, 138], foto: [68.3, 30.6], plan: [183, 103] },
+      { kbn: "V3SM170SS", menge: 1, punkt: [110, 45, 52], foto: [48.9, 53.6], plan: [95, 38] },
+      { kbn: "AURO2BW5070AHL", menge: 1, punkt: [90, 74, 135], foto: [40.9, 26.8], plan: [60, 75] },
+      { kbn: "V3DEWCSET", menge: 1, punkt: [13, 150, 58], foto: [27, 56.6] },
+      { kbn: "V3DEBH60", menge: 1, punkt: [5, 232, 106], foto: [19.1, 56.1], plan: [5, 215] },
+      { kbn: "V3LSP8080U", menge: 1, punkt: [197, 176, 164], foto: [79.5, 28.7] },
+      FLIESEN("Sandfarben, Auswahl folgt", [100, 240, 0], [50.2, 82.3]),
     ],
   },
   {
@@ -238,7 +273,11 @@ export const MODELLE: Modell[] = [
     stil: "Hell",
     status: "draft",
     text: "Offene Dusche mit fester Glaswand, viel Platz davor. Möbel in glänzendem Sandton.",
-    bild: { src: "/bilder/modelle/nora.webp", alt: "Bodengleiche Dusche mit grauen Großformatfliesen, Mosaikstreifen und Wandnische", fokus: "50% 30%" },
+    bild: { src: "/bilder/musterbad/nora.webp", alt: "Visualisierung von Bad Nora: offene Dusche mit Glaswand und Waschtisch links, WC unter dem Fenster, Schrank rechts", schnitt: 0.77 },
+    ansichten: [
+      { src: "/bilder/musterbad/nora-blick2.webp", titel: "Blick zur Tür", alt: "Visualisierung von Bad Nora, Blick zur Tür: Hochschrank und Handtuchhalter links, Waschtisch mit Lichtspiegel rechts" },
+      { src: "/bilder/musterbad/nora-detail.webp", titel: "Die Regendusche", alt: "Visualisierung von Bad Nora: Kopfbrause, Handbrause und Thermostat hinter der Glaswand" },
+    ],
     raum: {
       b: 200,
       t: 300,
@@ -262,21 +301,21 @@ export const MODELLE: Modell[] = [
       ],
     },
     posten: [
-      { kbn: "VO80M", menge: 1, punkt: [34, 213, 85], plan: [12, 190] },
-      { kbn: "ESM", menge: 1, punkt: [8, 184, 108] },
-      { kbn: "V3DSO", menge: 1, punkt: [10, 50, 108], plan: [12, 50] },
-      { kbn: "V42KB31R", menge: 1, punkt: [44, 50, 204] },
-      { kbn: "V32HB3R", menge: 1, punkt: [14, 60, 164] },
-      { kbn: "V3DESETWCOSVT", menge: 1, punkt: [142, 55, 38], plan: [142, 42] },
-      { kbn: "V1TRENTCH", menge: 1, punkt: [142, 13, 103] },
-      { kbn: "VOWTUM803L", menge: 1, punkt: [50, 190, 50] },
-      { kbn: "VOHHS303RL", menge: 1, punkt: [182, 175, 120], plan: [183, 160] },
-      { kbn: "V3M12090SP", menge: 1, punkt: [70, 56, 3], plan: [45, 90] },
-      { kbn: "V3WS8100HL", menge: 1, punkt: [90, 70, 130], plan: [90, 50] },
-      { kbn: "V3DEWCSET", menge: 1, punkt: [172, 13, 72] },
-      { kbn: "V3DEBH60", menge: 1, punkt: [195, 245, 104], plan: [195, 245] },
-      { kbn: "V3LSP8080U", menge: 1, punkt: [3, 194, 164] },
-      FLIESEN("Hell und matt, Auswahl folgt", [125, 225, 0]),
+      { kbn: "VO80M", menge: 1, punkt: [34, 213, 85], foto: [29.3, 53.8], plan: [12, 190] },
+      { kbn: "ESM", menge: 1, punkt: [8, 184, 108], foto: [23, 50.2] },
+      { kbn: "DEDSO", menge: 1, punkt: [10, 50, 108], foto: [30.3, 40.8], plan: [12, 50] },
+      { kbn: "V42KB31R", menge: 1, punkt: [44, 50, 204], foto: [37.1, 14.2] },
+      { kbn: "V32HB3R", menge: 1, punkt: [14, 60, 164], foto: [30.8, 22.3] },
+      { kbn: "V3DESETWCOSVT", menge: 1, punkt: [142, 55, 38], foto: [57.2, 60.6], plan: [142, 42] },
+      { kbn: "V1TRENTCH", menge: 1, punkt: [142, 13, 103], foto: [56.9, 40.8] },
+      { kbn: "VOWTUM803L", menge: 1, punkt: [50, 190, 50], foto: [34.2, 65] },
+      { kbn: "VOHHS303RL", menge: 1, punkt: [182, 175, 120], foto: [72.3, 35.7], plan: [183, 160] },
+      { kbn: "V3M12090SP", menge: 1, punkt: [70, 56, 3], foto: [41.7, 70.8], plan: [45, 90] },
+      { kbn: "V3WS8100HL", menge: 1, punkt: [90, 70, 130], foto: [47.6, 30.6], plan: [90, 50] },
+      { kbn: "V3DEWCSET", menge: 1, punkt: [172, 13, 72], foto: [64.8, 61.2] },
+      { kbn: "V3DEBH60", menge: 1, punkt: [195, 245, 104], foto: [80.4, 54.2], plan: [195, 245] },
+      { kbn: "V3LSP8080U", menge: 1, punkt: [3, 194, 164], foto: [22.3, 28.1] },
+      FLIESEN("Hell und matt, Auswahl folgt", [125, 225, 0], [53.6, 84.8]),
     ],
   },
   {
@@ -288,7 +327,11 @@ export const MODELLE: Modell[] = [
     stil: "Naturstein",
     status: "draft",
     text: "Wanne und bodengleiche Dusche nebeneinander, Dusch-WC und ein Waschplatz mit breiter Ablage.",
-    bild: { src: "/bilder/modelle/isabella.webp", alt: "Großes Bad mit freistehender Wanne und bodengleicher Dusche in Marmoroptik", fokus: "50% 55%" },
+    bild: { src: "/bilder/musterbad/isabella.webp", alt: "Visualisierung von Bad Isabella: langer Waschtisch links, Wanne unter dem Fenster, bodengleiche Dusche mit Lichtnische und Dusch-WC rechts", schnitt: 0.89 },
+    ansichten: [
+      { src: "/bilder/musterbad/isabella-blick2.webp", titel: "Waschplatz und Wanne", alt: "Visualisierung von Bad Isabella: langer Waschtisch mit Lichtspiegel, daneben die Wanne unter dem Fenster" },
+      { src: "/bilder/musterbad/isabella-detail.webp", titel: "Dusche mit Lichtnische", alt: "Visualisierung von Bad Isabella: Kopfbrause, Handbrause und beleuchtete Wandnische in der Dusche" },
+    ],
     raum: {
       b: 300,
       t: 300,
@@ -317,24 +360,25 @@ export const MODELLE: Modell[] = [
       ],
     },
     posten: [
-      { kbn: "VO120ML", menge: 1, punkt: [34, 246, 85], plan: [12, 202] },
-      { kbn: "ESM", menge: 1, punkt: [8, 224, 108] },
-      { kbn: "V3DEW", menge: 1, punkt: [32, 36, 76], plan: [10, 40] },
-      { kbn: "V32BG953R", menge: 1, punkt: [12, 64, 160] },
-      { kbn: "V3DSO", menge: 1, punkt: [290, 55, 108], plan: [288, 55] },
-      { kbn: "V42KB31R", menge: 1, punkt: [256, 55, 204] },
-      { kbn: "V32HB3R", menge: 1, punkt: [286, 65, 164] },
-      { kbn: "DEDWWC", menge: 1, punkt: [246, 180, 42], plan: [258, 180] },
-      { kbn: "V1TRENTCH", menge: 1, punkt: [288, 180, 103] },
-      { kbn: "VOWTUM1204LE", menge: 1, punkt: [50, 166, 55] },
-      { kbn: "VOHHS303RE", menge: 1, punkt: [283, 296, 110], plan: [283, 281] },
-      { kbn: "V3SM180SS", menge: 1, punkt: [100, 46, 52], plan: [90, 40] },
-      { kbn: "V3WS8100HL", menge: 1, punkt: [200, 80, 140], plan: [200, 50] },
-      { kbn: "V4DS100", menge: 1, punkt: [240, 8, 2], plan: [250, 8] },
-      { kbn: "V3DEWCSET", menge: 1, punkt: [287, 196, 58] },
-      { kbn: "V3DEBH60", menge: 1, punkt: [6, 112, 118], plan: [5, 112] },
-      { kbn: "V3LSP12080U", menge: 1, punkt: [3, 216, 164] },
-      FLIESEN("Großes Format in Natursteinoptik, Auswahl folgt", [150, 240, 0]),
+      { kbn: "VO120ML", menge: 1, punkt: [34, 246, 85], foto: [23.8, 56.8], plan: [12, 202] },
+      { kbn: "ESM", menge: 1, punkt: [8, 224, 108], foto: [12.8, 55] },
+      { kbn: "V3DEW", menge: 1, punkt: [32, 36, 76], foto: [27.8, 46.4], plan: [10, 40] },
+      { kbn: "V32BG953R", menge: 1, punkt: [12, 64, 160], foto: [27.8, 28] },
+      { kbn: "DEDSO", menge: 1, punkt: [290, 55, 108], foto: [72.9, 41.2], plan: [288, 55] },
+      { kbn: "V42KB31R", menge: 1, punkt: [256, 55, 204], foto: [67.4, 18.8] },
+      { kbn: "V32HB3R", menge: 1, punkt: [286, 65, 164], foto: [72.7, 26.4] },
+      { kbn: "DEDWWC", menge: 1, punkt: [246, 180, 42], foto: [72.3, 68.9], plan: [258, 180] },
+      { kbn: "V1TRENTCH", menge: 1, punkt: [288, 180, 103], foto: [79.5, 46] },
+      { kbn: "VOWTUM1204LE", menge: 1, punkt: [50, 166, 55], foto: [24.2, 69.5] },
+      { kbn: "VOHHS303RE", menge: 1, punkt: [283, 296, 110], foto: [87.6, 40.8], plan: [283, 281] },
+      { kbn: "V3SM180SS", menge: 1, punkt: [100, 46, 52], foto: [40.4, 53.6], plan: [90, 40] },
+      { kbn: "V3WS8100HL", menge: 1, punkt: [200, 88, 92], foto: [56.1, 48.5], plan: [200, 50] },
+      { kbn: "V4DS100", menge: 1, punkt: [240, 8, 2], foto: [62.5, 63.4], plan: [250, 8] },
+      { kbn: "V3DEWCSET", menge: 1, punkt: [287, 196, 58], foto: [80.1, 58] },
+      { kbn: "V3DEBH60", menge: 1, punkt: [6, 112, 118], foto: [22.4, 38.3], plan: [5, 112] },
+      { kbn: "V3LSP12080U", menge: 1, punkt: [3, 216, 164], foto: [14.5, 30.6] },
+      NISCHE,
+      FLIESEN("Großes Format in Natursteinoptik, Auswahl folgt", [150, 240, 0], [50.2, 84.2]),
     ],
   },
   {
@@ -346,7 +390,11 @@ export const MODELLE: Modell[] = [
     stil: "Naturstein",
     status: "draft",
     text: "Wanne für zwei am Fenster, Dusche gegenüber und zwei Waschplätze nebeneinander.",
-    bild: { src: "/bilder/modelle/victoria.webp", alt: "Bodengleiche Dusche in Marmoroptik mit Glaswand unter der Dachschräge", fokus: "40% 42%" },
+    bild: { src: "/bilder/musterbad/victoria.webp", alt: "Visualisierung von Bad Victoria: Wanne am Fenster links, Dusch-WC in der Mitte, bodengleiche Dusche und Doppelwaschtisch rechts", schnitt: 0.95 },
+    ansichten: [
+      { src: "/bilder/musterbad/victoria-blick2.webp", titel: "Wanne am Fenster", alt: "Visualisierung von Bad Victoria: lange Wanne am Fenster mit Handbrause, rechts das Dusch-WC" },
+      { src: "/bilder/musterbad/victoria-detail.webp", titel: "Waschplatz für zwei", alt: "Visualisierung von Bad Victoria: Doppelwaschtisch mit zwei Armaturen und Lichtspiegel aus der Nähe" },
+    ],
     raum: {
       b: 300,
       t: 300,
@@ -373,23 +421,24 @@ export const MODELLE: Modell[] = [
       ],
     },
     posten: [
-      { kbn: "V3DE120MDT", menge: 1, punkt: [253, 210, 78], plan: [288, 210] },
-      { kbn: "ESM", menge: 2, punkt: [292, 181, 106] },
-      { kbn: "V3DEW", menge: 1, punkt: [8, 98, 86], plan: [10, 90] },
-      { kbn: "V32BG953R", menge: 1, punkt: [12, 168, 150] },
-      { kbn: "V3DSO", menge: 1, punkt: [290, 55, 108], plan: [288, 55] },
-      { kbn: "V42KB31R", menge: 1, punkt: [256, 55, 204] },
-      { kbn: "V32HB3R", menge: 1, punkt: [286, 65, 164] },
-      { kbn: "DEDWWC", menge: 1, punkt: [135, 60, 38], plan: [135, 45] },
-      { kbn: "V1TRENTCH", menge: 1, punkt: [135, 13, 103] },
-      { kbn: "ONAD180", menge: 1, punkt: [44, 40, 52], plan: [42, 45] },
-      { kbn: "V3WS8100HL", menge: 1, punkt: [200, 80, 140], plan: [200, 50] },
-      { kbn: "V4DS100", menge: 1, punkt: [240, 8, 2], plan: [250, 8] },
-      { kbn: "V3DEWCSET", menge: 1, punkt: [184, 13, 62] },
-      { kbn: "V3DEBH60", menge: 1, punkt: [5, 240, 118], plan: [5, 240] },
-      { kbn: "V3LSP12080U", menge: 1, punkt: [297, 215, 158] },
-      FLIESEN("Großes Format in Natursteinoptik, Auswahl folgt", [160, 240, 0]),
-      { kbn: "WLBASICEKS", menge: 1, option: true, punkt: [44, 150, 52], plan: [42, 140] },
+      { kbn: "V3DE120MDT", menge: 1, punkt: [253, 210, 78], foto: [74.8, 61.2], plan: [288, 210] },
+      { kbn: "ESM", menge: 2, punkt: [292, 181, 106], foto: [88.2, 56.8] },
+      { kbn: "V3DEW", menge: 1, punkt: [8, 98, 86], foto: [22.3, 53], plan: [10, 90] },
+      { kbn: "V32BG953R", menge: 1, punkt: [12, 168, 150], foto: [16.2, 26.5] },
+      { kbn: "DEDSO", menge: 1, punkt: [290, 55, 108], foto: [74.2, 42.6], plan: [288, 55] },
+      { kbn: "V42KB31R", menge: 1, punkt: [256, 55, 204], foto: [68, 18.9] },
+      { kbn: "V32HB3R", menge: 1, punkt: [286, 65, 164], foto: [73.1, 27.6] },
+      { kbn: "DEDWWC", menge: 1, punkt: [135, 60, 38], foto: [45.5, 62.8], plan: [135, 45] },
+      { kbn: "V1TRENTCH", menge: 1, punkt: [135, 13, 103], foto: [46, 42.7] },
+      { kbn: "ONAD180", menge: 1, punkt: [44, 40, 52], foto: [29.3, 59.3], plan: [42, 45] },
+      { kbn: "V3WS8100HL", menge: 1, punkt: [200, 80, 178], foto: [55.8, 31], plan: [200, 50] },
+      { kbn: "V4DS100", menge: 1, punkt: [240, 8, 2], foto: [63.8, 66.3], plan: [250, 8] },
+      { kbn: "V3DEWCSET", menge: 1, punkt: [184, 13, 62], foto: [52.1, 57] },
+      { kbn: "V3DEBH60", menge: 1, punkt: [5, 240, 118], foto: [10, 60.6], plan: [5, 240] },
+      { kbn: "V3LSP12080U", menge: 1, punkt: [297, 215, 158], foto: [85.9, 31.9] },
+      NISCHE,
+      FLIESEN("Großes Format in Natursteinoptik, Auswahl folgt", [160, 240, 0], [48.9, 87.4]),
+      { kbn: "WLBASICEKS", menge: 1, extra: "Option, nicht im Preis enthalten", punkt: [44, 150, 52], foto: [23.2, 75.3], plan: [42, 140] },
     ],
   },
 ];
@@ -420,6 +469,8 @@ export function stueckliste(m: Modell): Zeile[] {
     .sort((a, b) => KATEGORIEN.indexOf(a.kategorie) - KATEGORIEN.indexOf(b.kategorie))
     .map((z, i) => ({ ...z, nr: i + 1 }));
 }
+
+export const menge = (z: Posten) => (z.menge ? `${z.menge} ${z.einheit ?? "Stück"}` : "nach Aufmaß");
 
 export const ARTEN = ["Dusche", "Badewanne"] as const;
 export const STILE: Stil[] = ["Hell", "Warm", "Naturstein"];
@@ -483,6 +534,16 @@ export const SONDERWUENSCHE: Wunsch[] = [
 ];
 
 export const WUENSCHE = [...UPGRADES, ...SONDERWUENSCHE];
+
+/** Hat das Bad schon, was der Wunsch ergänzen würde? */
+export function enthalten(m: Modell | undefined, wunsch: string): boolean {
+  if (!m) return false;
+  const hat = (kbn: string) => m.posten.some((p) => p.kbn === kbn);
+  if (wunsch === "Badewanne") return m.art !== "Dusche";
+  if (wunsch === "Bodengleiche Dusche") return hat("V4DS100");
+  if (wunsch === "Größerer Waschplatz") return hat("V3DE120MDT");
+  return false;
+}
 
 /** Gehört zum Einbau dazu und ist nicht abwählbar */
 export const EINBAU = [

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { BERATER } from "@/lib/inhalt";
-import { MODELLE, RAUMGROESSEN, RAUM_OFFEN, STILE, euro, groesse, kollektion, passtArt, passtRaum, preis, type Modell, type Stil } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, MODELLE, RAUMGROESSEN, RAUM_OFFEN, STILE, euro, groesse, kollektion, passtArt, passtRaum, preis, type Modell, type Stil } from "@/lib/katalog";
 import { FILTER_LEER, filtere, setze, useProjekt, type Beratung } from "@/lib/projekt";
 
-import { Foto, KNOPF } from "./Teile";
+import { Badbild } from "./Raumbild";
+import { KNOPF } from "./Teile";
 
 /* ---------------------------------------------------------------------------
    LiveBeratung: eine Frage nach der anderen, rechts stehen die Bäder, die
@@ -67,7 +68,12 @@ function verstehe(text: string): { b: Beratung; worte: string[] } {
       worte.push(`Raumgröße ${r.label}`);
     }
   }
-  const geld = t.match(/(\d{1,3}(?:[.\s]\d{3})+|\d{4,6})\s*(?:€|euro|eur)?/) ?? t.match(/(\d{1,3})\s*(?:tausend|k\b)/);
+  /* ohne €, „bis“ oder glatte Tausend ist eine Zahl kein Preis, sondern z. B. eine Postleitzahl */
+  const geld =
+    t.match(/(\d{1,3}(?:[.\s]\d{3})+|\d{4,6})\s*(?:€|euro|eur\b)/) ??
+    t.match(/(?:bis|unter|maximal|max\.?|höchstens|budget|etwa|rund|circa|ca\.?)\s*(?:zu\s*)?(\d{1,3}(?:[.\s]\d{3})+|\d{4,6})/) ??
+    t.match(/\b(\d{1,3}[.\s]?000)\b/) ??
+    t.match(/(\d{1,3})\s*(?:tausend|k\b)/);
   if (geld) {
     const roh = Number(geld[1].replace(/\D/g, ""));
     const n = roh < 1000 ? roh * 1000 : roh;
@@ -76,9 +82,13 @@ function verstehe(text: string): { b: Beratung; worte: string[] } {
       worte.push(`Ausstattung bis ${euro(n)}`);
     }
   }
-  const dusche = /dusch/.test(t);
-  const wanne = /wanne/.test(t);
-  if (dusche || wanne) {
+  /* „keine Wanne“, „ohne Dusche“, „statt Badewanne“, „Wanne brauche ich nicht“ */
+  const abgelehnt = (w: string) => new RegExp(`(?:kein\\w*|ohne|statt|nicht)\\s+(?:eine[rn]?\\s+|die\\s+)?(?:bade)?${w}|${w}\\w*\\s+(?:(?:brauche|will|möchte|muss)\\s+(?:ich\\s+)?)?(?:nicht|nein)`).test(t);
+  const ohneDusche = abgelehnt("dusch");
+  const ohneWanne = abgelehnt("wanne");
+  const dusche = (/dusch/.test(t) && !ohneDusche) || ohneWanne;
+  const wanne = (/wanne/.test(t) && !ohneWanne) || ohneDusche;
+  if (dusche !== wanne || (dusche && !ohneDusche && !ohneWanne)) {
     b.art = dusche && wanne ? "Beides" : dusche ? "Dusche" : "Badewanne";
     worte.push(b.art === "Beides" ? "Dusche und Badewanne" : b.art);
   }
@@ -185,7 +195,7 @@ export function Berater() {
             </div>
           ) : (
             <div className="ein">
-              <h3 className="kopf text-[1.55rem] sm:text-[1.9rem]">Diese drei Bäder passen am besten.</h3>
+              <h3 className="kopf text-[1.55rem] sm:text-[1.9rem]">{vorschlaege.length > 1 ? "Diese Bäder passen am besten." : "Dieses Bad passt am besten."}</h3>
               <p className="mt-2 text-white/85">
                 {[b.stil !== STIL_OFFEN && b.stil, b.raum !== RAUM_OFFEN && b.raum, b.art !== "Noch offen" && (b.art === "Beides" ? "Dusche und Wanne" : b.art), b.budget && `bis ${euro(b.budget)}`, upgrades.includes(STAURAUM) && "mehr Stauraum"]
                   .filter(Boolean)
@@ -193,9 +203,11 @@ export function Berater() {
               </p>
               <p className="mt-3 text-white/85">Ich gebe deine Auswahl gerne an unser Fachteam weiter. Ob alles in deinen Raum passt, prüfen wir vor dem Angebot.</p>
               <div className="mt-5 flex flex-wrap gap-2.5">
-                <button className={KNOPF} onClick={() => setze({ vergleich: vorschlaege.map((m) => m.slug), vergleichOffen: true })} type="button">
-                  Diese drei vergleichen
-                </button>
+                {vorschlaege.length > 1 && (
+                  <button className={KNOPF} onClick={() => setze({ vergleich: vorschlaege.map((m) => m.slug), vergleichOffen: true })} type="button">
+                    Diese Bäder vergleichen
+                  </button>
+                )}
                 <Link
                   className="inline-flex min-h-12 items-center rounded-knopf border-[1.5px] border-white px-5 font-semibold hover:bg-white hover:text-anthrazit"
                   href="/#anfrage"
@@ -254,15 +266,15 @@ export function Berater() {
               <li className="ein" key={m.slug}>
                 <Link className="group flex items-stretch overflow-hidden rounded-foto bg-white text-anthrazit focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white" href={`/bad/${m.slug}`}>
                   <span className="relative block w-32 shrink-0 sm:w-52">
-                    <Foto bild={m.bild} sizes="(min-width: 640px) 210px, 130px" />
+                    <Badbild m={m} sizes="(min-width: 640px) 210px, 130px" />
                   </span>
                   <span className="min-w-0 flex-1 p-3.5 sm:p-5">
                     <span className="kopf block text-[1.35rem] group-hover:underline group-hover:underline-offset-4">Bad {m.name}</span>
                     <span className="mt-1 block">
                       {kollektion(m.klasse).name}, {groesse(m)}, {m.art}
                     </span>
-                    <span className="mt-2 block text-sm text-leise">Beispielpreis, nur Ausstattung ohne Einbau</span>
-                    <span className="kopf block text-[1.35rem]">{euro(preis(m))}</span>
+                    <span className="kopf mt-2 block text-[1.35rem]">{euro(preis(m))}</span>
+                    <span className="block text-sm text-leise">Beispielpreis. {AUSSTATTUNG_HINWEIS}</span>
                     {ab && <span className="mt-1.5 block text-sm font-medium">Weicht ab: {ab}</span>}
                   </span>
                 </Link>

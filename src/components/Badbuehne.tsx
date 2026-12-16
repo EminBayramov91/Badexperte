@@ -16,7 +16,7 @@ export function Ausstattungspreis({ m }: { m: Modell }) {
       <p className="text-sm font-semibold text-leise">{m.status === "freigegeben" ? "Ausstattungspaket" : "Ausstattungspaket, Beispielpreis"}</p>
       <p className="kopf text-[2.5rem] font-extrabold">{euro(kollektion(m.klasse).preis)}</p>
       <p className="font-bold">{AUSSTATTUNG_HINWEIS}</p>
-      <p className="mt-1 text-sm text-leise">Inklusive Mehrwertsteuer. Lieferkosten stehen noch nicht fest und werden gesondert ausgewiesen.</p>
+      <p className="mt-1 text-sm text-leise">Inklusive Mehrwertsteuer. Fliesen und Lieferkosten stehen noch nicht fest und kommen im Angebot dazu.</p>
     </div>
   );
 }

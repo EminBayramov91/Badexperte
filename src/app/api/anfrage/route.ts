@@ -1,4 +1,4 @@
-import { AUSSTATTUNG_HINWEIS, PREISSTAND, RAUMGROESSEN, RAUM_OFFEN, WUENSCHE, euro, flaeche, kollektion, modell, preis, raummass, stueckliste } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, PREISSTAND, RAUMGROESSEN, RAUM_OFFEN, WUENSCHE, enthalten, euro, flaeche, kollektion, menge, modell, preis, raummass, stueckliste } from "@/lib/katalog";
 import { versende } from "@/lib/mail";
 
 /* ---------------------------------------------------------------------------
@@ -73,7 +73,7 @@ export async function POST(anfrage: Request) {
       [
         "Sonderwünsche",
         liste(p.upgrades)
-          .filter((u) => WUENSCHE.some((x) => x.label === u))
+          .filter((u) => WUENSCHE.some((x) => x.label === u) && !enthalten(m, u))
           .join(", "),
       ],
       ["Favoriten", namen(p.favoriten)],
@@ -88,7 +88,7 @@ export async function POST(anfrage: Request) {
         "Stückliste",
         m
           ? stueckliste(m)
-              .map((z) => `${z.nr}. ${z.menge} × ${z.name}${z.kbn ? ` (KBN ${z.kbn})` : ", noch offen"}${z.option ? " – Option, nicht im Preis" : ""}`)
+              .map((z) => `${z.nr}. ${z.name}${z.kbn ? ` (KBN ${z.kbn})` : ""}, ${menge(z)}${z.extra ? ` – ${z.extra}` : ""}`)
               .join("; ")
           : "",
       ],

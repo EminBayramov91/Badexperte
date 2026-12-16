@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sechs Bäder. Ein Lieblingsbad.",
     description: "Aussuchen. Anpassen. Anfragen. Dein neues Badezimmer in Frankfurt.",
-    images: ["/bilder/modelle/sofia.jpg"],
+    images: ["/bilder/musterbad/isabella.webp"],
     locale: "de_DE",
     type: "website",
   },

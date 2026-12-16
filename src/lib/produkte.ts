@@ -50,7 +50,7 @@ const LISTE: Produkt[] = [
   /* Armaturen */
   { kbn: "ESM", hersteller: "GROHE", name: "Waschtischarmatur Eurosmart, Größe M", kategorie: "Armaturen", masse: "22,8 cm hoch, 19,6 cm Ausladung", farbe: "Chrom", url: `${E}armaturen/waschbeckenarmaturen/waschbeckenarmatur-eurosmart-esm` },
   { kbn: "CLDSO", hersteller: "VIGOUR", name: "Duschsystem clivia V2 mit Thermostat", kategorie: "Armaturen", masse: "30,4 × 101,9 cm", farbe: "Chrom", url: `${E}armaturen/duschsysteme/duschsystem-mit-thermostat-clivia-v2-cldso` },
-  { kbn: "V3DSO", hersteller: "VIGOUR", name: "Duschsystem V3 mit Thermostat und Glasablage", kategorie: "Armaturen", masse: "Schwenkbar und höhenverstellbar", farbe: "Chrom", url: `${E}armaturen/duschsysteme/duschsystem-v3-v3dso` },
+  { kbn: "DEDSO", hersteller: "VIGOUR", name: "Duschsystem derby V3 mit Thermostat", kategorie: "Armaturen", masse: "30 × 126 cm", farbe: "Chrom", url: `${E}armaturen/duschsysteme/duschsystem-mit-safetec-thermostat-derby-v3-dedso` },
   { kbn: "V42KB31R", hersteller: "VIGOUR", name: "Kopfbrause V4, rund und extraflach", kategorie: "Armaturen", masse: "Ø 31 cm", farbe: "Edelstahl poliert", url: `${E}armaturen/brausen/extraflache-runde-kopfbrause-v4-v42kb31r` },
   { kbn: "V32HB3R", hersteller: "VIGOUR", name: "Handbrause V3, drei Strahlarten", kategorie: "Armaturen", masse: "Ø 13 cm", farbe: "Chrom", url: `${E}armaturen/brausen/runde-handbrause-v3-v32hb3r` },
   { kbn: "V3DEW", hersteller: "VIGOUR", name: "Wannenarmatur derby V3", kategorie: "Armaturen", masse: "28 cm breit, 17,5 cm Ausladung", farbe: "Chrom", url: `${E}armaturen/badewannenarmaturen/wannenarmatur-derby-v3-v3dew` },

@@ -6,7 +6,8 @@ import { Badbuehne } from "@/components/Badbuehne";
 import { Berater } from "@/components/Berater";
 import { Einbau } from "@/components/Einbau";
 import { Kollektion } from "@/components/Kollektion";
-import { Foto, KNOPF, RAHMEN, Schild, Titel } from "@/components/Teile";
+import { Badbild } from "@/components/Raumbild";
+import { KNOPF, RAHMEN, Schild, Titel } from "@/components/Teile";
 import { Erweiterungen, WohnVision } from "@/components/Wuensche";
 import { ABLAUF, WISSEN } from "@/lib/inhalt";
 import { AUSSTATTUNG_HINWEIS, modell, type Modell } from "@/lib/katalog";
@@ -25,9 +26,9 @@ function HeroBad({ slug, sizes, className, zuerst = false }: { slug: string; siz
   const m = modell(slug) as Modell;
   return (
     <Link aria-label={`Bad ${m.name} ansehen`} className={`group relative block overflow-hidden rounded-foto focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-anthrazit ${className}`} href={`/bad/${slug}`}>
-      <Foto bild={m.bild} sizes={sizes} zuerst={zuerst} />
+      <Badbild m={m} rand={zuerst ? "px-[4%] pb-[7.25rem] pt-4 sm:py-4 sm:pl-[30%] sm:pr-5" : "px-3 pb-[7.5rem] pt-3"} sizes={sizes} zuerst={zuerst} />
       <span className="absolute bottom-2.5 left-2.5 sm:bottom-3.5 sm:left-3.5">
-        <Schild klein={!zuerst} m={m} />
+        <Schild m={m} />
       </span>
     </Link>
   );
@@ -59,11 +60,12 @@ export default function Startseite() {
           </div>
           <div>
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
-              <HeroBad className="col-span-2 aspect-[16/10]" sizes="(min-width: 1024px) 660px, 100vw" slug="sofia" zuerst />
-              <HeroBad className="aspect-[4/5] sm:aspect-[4/3]" sizes="(min-width: 1024px) 330px, 50vw" slug="emma" />
-              <HeroBad className="aspect-[4/5] sm:aspect-[4/3]" sizes="(min-width: 1024px) 330px, 50vw" slug="isabella" />
+              <HeroBad className="col-span-2 aspect-[4/3] sm:aspect-[3/2]" sizes="(min-width: 1024px) 660px, 100vw" slug="isabella" zuerst />
+              {/* auf dem Telefon wäre das Preisschild breiter als die halbe Kachel */}
+              <HeroBad className="aspect-[6/5] max-sm:hidden" sizes="420px" slug="emma" />
+              <HeroBad className="aspect-[6/5] max-sm:hidden" sizes="420px" slug="sofia" />
             </div>
-            <p className="mt-2.5 text-sm text-leise">Beispielfotos. Sie zeigen nicht die Produkte aus den Paketen.</p>
+            <p className="mt-2.5 text-sm text-leise">Visualisierungen von Musterbädern, keine Fotos fertiger Projekte.</p>
           </div>
         </div>
       </section>
@@ -91,7 +93,7 @@ export default function Startseite() {
           <Titel marke="Dein digitaler Badausstellungsraum">Welches Bad wird deins?</Titel>
           <Kollektion />
           <p className="mt-10 text-sm text-leise">
-            Sechs Musterbäder, noch keine freigegebenen Angebote. Die Fotos sind Beispiele. Welche Produkte zum Bad gehören, siehst du im Raummodell. Ob ein Bad in deinen Raum passt, zeigt erst das Aufmaß.
+            Sechs Musterbäder, noch keine freigegebenen Angebote. Welche Produkte zum Bad gehören, siehst du, wenn du es öffnest. Ob ein Bad in deinen Raum passt, zeigt erst das Aufmaß.
           </p>
         </div>
       </section>

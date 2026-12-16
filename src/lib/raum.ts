@@ -13,7 +13,7 @@ export type P3 = [number, number, number];
 export type Wand = "H" | "L" | "R";
 
 export type Moebel =
-  | { art: "waschtisch"; wand: Wand; von: number; breite: number; tiefe: number; becken: number[]; schrank?: { hoehe: number; farbe: string; spalten: 1 | 2 } }
+  | { art: "waschtisch"; wand: Wand; von: number; breite: number; tiefe: number; becken: number[]; /** freie Tiefe davor, sonst 75 cm */ frei?: number; schrank?: { hoehe: number; farbe: string; spalten: 1 | 2 } }
   | { art: "spiegel"; wand: Wand; von: number; breite: number }
   | { art: "wc"; wand: Wand; mitte: number; breite: number; tiefe: number; vorwand: P2 }
   | { art: "wanne"; x: number; y: number; b: number; t: number }
@@ -254,7 +254,7 @@ export function zeichne(r: Raum) {
         plan.splice(plan.length - m.becken.length, 0, { p: grund, farbe: m.schrank?.farbe ?? "#ffffff" });
         objekt(grund, 30, f);
         schatten.push(mitZ(grund, 0));
-        bewegung.push(anWand(m.wand, m.von, m.tiefe, m.breite, 75));
+        bewegung.push(anWand(m.wand, m.von, m.tiefe, m.breite, m.frei ?? 75));
         break;
       }
       case "spiegel": {

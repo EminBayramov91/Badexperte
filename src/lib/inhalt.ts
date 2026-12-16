@@ -40,8 +40,8 @@ export const WISSEN: Wissen[] = [
     id: "badpaket",
     frage: "Was ist im Ausstattungspaket enthalten?",
     antwort: [
-      "Genau die Produkte, die du in der Liste zum Musterbad siehst.",
-      "Nicht enthalten sind Einbau und Sanierung, Lieferung, Montagezubehör und alles, was als Option oder Sonderwunsch gekennzeichnet ist. Das alles steht einzeln im Gesamtangebot.",
+      "Die Produkte aus der Liste zum Musterbad, in der Menge für den Musterraum.",
+      "Nicht enthalten sind Einbau und Sanierung, Fliesen, Lieferung, Montagezubehör und alles, was als Option oder Sonderwunsch gekennzeichnet ist. Das alles steht einzeln im Gesamtangebot.",
     ],
     link: { text: "Preis und Einbau ansehen", ziel: "/#technik" },
   },

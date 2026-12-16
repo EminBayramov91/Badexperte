@@ -10,7 +10,7 @@ import { Herz, KNOPF, RAHMEN } from "./Teile";
 
 const WEGE = [
   ["Badkollektion", "/#kollektion"],
-  ["Preis und Einbau", "/#technik"],
+  ["Leistungen", "/#technik"],
   ["LiveBeratung", "/#beratung"],
   ["Badwissen", "/#wissen"],
 ] as const;
@@ -89,7 +89,7 @@ export function Fusszeile() {
           </p>
           <p className="mt-4 text-white/85">Ein Angebot der RADEX Objektmanagement GmbH</p>
           <p className="mt-6 max-w-[520px] text-sm text-white/75">
-            Vorschau: geplantes Sortiment, Beispielpreise nur für die Ausstattung, Beispielfotos. Verbindlich ist erst das schriftliche Gesamtangebot.
+            Vorschau: geplantes Sortiment, Beispielpreise nur für die Ausstattung, Musterbäder als Visualisierung. Verbindlich ist erst das schriftliche Gesamtangebot.
           </p>
         </div>
         <div className="md:text-right">

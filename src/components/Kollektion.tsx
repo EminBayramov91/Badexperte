@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ARTEN, KOLLEKTIONEN, MODELLE, PREISGRENZEN, STILE, euro, flaeche, groesse, kollektion, passtArt, preis, type Klasse, type Modell, type Stil } from "@/lib/katalog";
 import { FILTER_LEER, VERGLEICH_MAX, favorit, filtere, useProjekt, vergleichen } from "@/lib/projekt";
 
-import { CHIP, FELD, Foto, Herz, KNOPF, KONTUR, Schild } from "./Teile";
+import { Badbild } from "./Raumbild";
+import { CHIP, FELD, Herz, KONTUR, Schild } from "./Teile";
 
 export function Herzknopf({ m, className = "" }: { m: Modell; className?: string }) {
   const { favoriten } = useProjekt();
@@ -39,8 +40,8 @@ export function Karte({ m, sizes = "(min-width: 1024px) 420px, (min-width: 480px
   return (
     <article className="group relative flex flex-col" data-modell={m.slug}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-foto bg-linie">
-        <Foto bild={m.bild} sizes={sizes} />
-        <span className="absolute left-2.5 top-2.5 rounded bg-anthrazit/85 px-2 py-1 text-xs font-medium text-white">Beispielfoto</span>
+        <Badbild m={m} rand="px-[6%] pb-14 pt-3" sizes={sizes} />
+        <span className="absolute left-2.5 top-2.5 rounded bg-anthrazit px-2 py-1 text-xs font-medium text-white">{m.bild ? "Visualisierung" : "Raummodell"}</span>
       </div>
       <Herzknopf className="absolute right-2.5 top-2.5 z-10" m={m} />
       {/* Schild hängt über der Fotokante */}
@@ -56,7 +57,7 @@ export function Karte({ m, sizes = "(min-width: 1024px) 420px, (min-width: 480px
           {m.art}, Musterraum {flaeche(m)}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1 pt-3">
-          <Link aria-label={`Bad ${m.name} ansehen`} className={`${KNOPF} max-[480px]:w-full`} href={`/bad/${m.slug}`}>
+          <Link aria-label={`Bad ${m.name} ansehen`} className={`${KONTUR} max-[480px]:w-full`} href={`/bad/${m.slug}`}>
             Bad ansehen
           </Link>
           <Vergleichshaken m={m} />

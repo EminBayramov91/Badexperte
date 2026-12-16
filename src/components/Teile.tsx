@@ -61,21 +61,17 @@ export function Titel({ marke, children, hell = false }: { marke?: string; child
 }
 
 /** Das Preisschild: der Preis gilt nur für die Ausstattung, das steht immer mit drauf */
-export function Schild({ m, klein = false }: { m: Modell; klein?: boolean }) {
+export function Schild({ m }: { m: Modell }) {
   return (
     <span className="schild inline-block">
       <span className="block text-[0.8rem] font-semibold">
         Bad {m.name}
-        {m.status !== "freigegeben" && <span className={klein ? "max-sm:block max-sm:font-normal" : ""}>{klein ? <span className="max-sm:hidden"> · </span> : " · "}Beispielpreis</span>}
+        {m.status !== "freigegeben" && " · Beispielpreis"}
       </span>
       <span className="kopf block text-[1.5rem] font-extrabold max-[359px]:text-[1.3rem]">
         <span className="whitespace-nowrap">{euro(preis(m))}</span>
       </span>
-      <span className="block max-w-[11.5rem] text-[0.78rem] leading-snug">
-        {/* auf schmalen Kacheln die Kurzform, der volle Satz steht im Hero darüber */}
-        {klein && <span className="sm:hidden">Nur Ausstattung</span>}
-        <span className={klein ? "max-sm:hidden" : ""}>{AUSSTATTUNG_HINWEIS}</span>
-      </span>
+      <span className="block max-w-[11.5rem] text-[0.78rem] leading-snug">{AUSSTATTUNG_HINWEIS}</span>
     </span>
   );
 }

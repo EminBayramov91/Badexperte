@@ -3,10 +3,11 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { euro, flaeche, groesse, kollektion, modell, preis, raummass, stueckliste, type Modell } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, euro, flaeche, groesse, kollektion, modell, preis, raummass, stueckliste, type Modell } from "@/lib/katalog";
 import { setze, useProjekt, vergleichen } from "@/lib/projekt";
 
-import { Foto, KNOPF, RAHMEN } from "./Teile";
+import { Badbild } from "./Raumbild";
+import { KNOPF, KONTUR, RAHMEN } from "./Teile";
 
 /* Leiste am unteren Rand, sobald ein Bad markiert ist, und der Vergleich
    selbst. Auf dem Telefon steht hier sonst die Hauptaktion. */
@@ -44,7 +45,7 @@ export function Vergleichsleiste() {
 
   const zeilen: [string, (m: Modell) => string][] = [
     ["Beispielpreis", (m) => euro(preis(m))],
-    ["Gilt für", () => "Nur Ausstattung, ohne Einbau und Sanierung"],
+    ["Gilt für", () => AUSSTATTUNG_HINWEIS],
     ["Kollektion", (m) => `${kollektion(m.klasse).name}, ${groesse(m)}`],
     ["Musterraum", (m) => `${raummass(m)}, ${flaeche(m)}`],
     ["Waschplatz", (m) => stueckliste(m).find((z) => z.kategorie === "Waschbecken")!.masse],
@@ -105,7 +106,7 @@ export function Vergleichsleiste() {
                   {baeder.map((m) => (
                     <th className="px-2 pb-3 align-top" key={m.slug} scope="col">
                       <span className="relative block aspect-[4/3] overflow-hidden rounded-foto">
-                        <Foto bild={m.bild} sizes="300px" />
+                        <Badbild m={m} sizes="300px" />
                       </span>
                       <span className="kopf mt-2 block text-[1.35rem]">Bad {m.name}</span>
                     </th>
@@ -129,7 +130,7 @@ export function Vergleichsleiste() {
                   <td />
                   {baeder.map((m) => (
                     <td className="px-2 pt-4 align-top" key={m.slug}>
-                      <button className={`${KNOPF} w-full`} onClick={() => anfragen(m)} type="button">
+                      <button className={`${KONTUR} w-full`} onClick={() => anfragen(m)} type="button">
                         Bad {m.name} anfragen
                       </button>
                       <button className="mt-1 min-h-11 w-full text-sm font-semibold underline underline-offset-4" onClick={() => vergleichen(m.slug)} type="button">

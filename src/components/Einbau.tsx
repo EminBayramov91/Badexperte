@@ -15,7 +15,7 @@ export function Einbau({ kompakt = false }: { kompakt?: boolean }) {
       {!kompakt && (
         <div>
           <h3 className="kopf text-[1.6rem]">Ausstattungspaket</h3>
-          <p className="mt-1.5 text-lg">Ein fester Preis für genau die Produkte, die in der Liste zum Bad stehen.</p>
+          <p className="mt-1.5 text-lg">Ein fester Preis für die Produkte aus der Liste, in der Menge für den Musterraum. Fliesen, Wandnische und Optionen gehören nicht dazu. Das steht in der Liste jeweils dabei.</p>
           <dl className="mt-5">
             {KOLLEKTIONEN.map((k) => (
               <div className="flex items-baseline justify-between gap-4 border-t border-linie py-3" key={k.klasse}>
@@ -30,7 +30,7 @@ export function Einbau({ kompakt = false }: { kompakt?: boolean }) {
             ))}
           </dl>
           <p className="border-t border-linie pt-3 font-bold">{AUSSTATTUNG_HINWEIS}</p>
-          <p className="mt-1 text-sm text-leise">Beispielpreise inklusive Mehrwertsteuer. Lieferkosten und Montagezubehör weisen wir im Angebot gesondert aus.</p>
+          <p className="mt-1 text-sm text-leise">Beispielpreise inklusive Mehrwertsteuer. Fliesen, Lieferkosten und Montagezubehör weisen wir im Angebot gesondert aus.</p>
           <div className="mt-7 grid grid-cols-3 gap-2.5">
             {BILDER.map((b) => (
               <div className="relative aspect-square overflow-hidden rounded-foto" key={b.src}>
