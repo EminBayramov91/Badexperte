@@ -11,7 +11,7 @@ const E = 180 / 64;
 export default function AppleIcon() {
   return new ImageResponse(
     (
-      <div style={{ background: "#102B50", display: "flex", height: "100%", position: "relative", width: "100%" }}>
+      <div style={{ background: "#2B2D2E", display: "flex", height: "100%", position: "relative", width: "100%" }}>
         <div style={{ background: "#fff", borderRadius: 2 * E, height: 40 * E, left: 13 * E, position: "absolute", top: 10 * E, width: 8 * E }} />
         <div
           style={{

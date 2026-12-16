@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { KLASSEN, euro, modell, type Modell } from "@/lib/katalog";
+import { euro, flaeche, groesse, kollektion, modell, preis, raummass, stueckliste, type Modell } from "@/lib/katalog";
 import { setze, useProjekt, vergleichen } from "@/lib/projekt";
 
 import { Foto, KNOPF, RAHMEN } from "./Teile";
@@ -43,20 +43,22 @@ export function Vergleichsleiste() {
   };
 
   const zeilen: [string, (m: Modell) => string][] = [
-    ["Beispielpreis", (m) => euro(m.preis)],
-    ["Klasse", (m) => m.klasse],
-    ["Ausstattung", (m) => KLASSEN.find((k) => k.name === m.klasse)!.text],
-    ["Raumgröße", (m) => m.raum],
+    ["Beispielpreis", (m) => euro(preis(m))],
+    ["Gilt für", () => "Nur Ausstattung, ohne Einbau und Sanierung"],
+    ["Kollektion", (m) => `${kollektion(m.klasse).name}, ${groesse(m)}`],
+    ["Musterraum", (m) => `${raummass(m)}, ${flaeche(m)}`],
+    ["Waschplatz", (m) => stueckliste(m).find((z) => z.kategorie === "Waschbecken")!.masse],
+    ["WC", (m) => (stueckliste(m).some((z) => z.kbn === "DEDWWC") ? "Dusch-WC" : "Wand-WC")],
     ["Dusche/Wanne", (m) => m.art],
     ["Stil", (m) => m.stil],
-    ["Sanitär & Elektro", () => "nach Prüfung"],
+    ["Einbau", () => "Angebot nach Aufmaß"],
   ];
 
   return (
     <>
       {baeder.length > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-lime bg-navy text-white">
-          <div className={`${RAHMEN} flex items-center justify-between gap-4 py-2.5`}>
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/25 bg-anthrazit text-white">
+          <div className={`${RAHMEN} flex items-center justify-between gap-2 py-2.5 sm:gap-4`}>
             <p aria-live="polite" className="min-w-0 truncate font-semibold">
               {baeder.length} von 3<span className="hidden sm:inline">: {baeder.map((m) => `Bad ${m.name}`).join(", ")}</span>
             </p>
@@ -64,7 +66,7 @@ export function Vergleichsleiste() {
               <button className="min-h-11 px-2 font-semibold underline underline-offset-4" onClick={() => setze({ vergleich: [] })} type="button">
                 Leeren
               </button>
-              <button className={KNOPF} disabled={baeder.length < 2} onClick={() => setze({ vergleichOffen: true })} type="button">
+              <button className={`${KNOPF} max-[359px]:px-3`} disabled={baeder.length < 2} onClick={() => setze({ vergleichOffen: true })} type="button">
                 {baeder.length < 2 ? "Noch eins wählen" : "Auswahl vergleichen"}
               </button>
             </div>
@@ -80,7 +82,7 @@ export function Vergleichsleiste() {
 
       <dialog
         aria-labelledby="vergleich-titel"
-        className="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-1.5rem))] overflow-auto rounded-[14px] bg-white p-4 text-navy sm:p-8"
+        className="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-1.5rem))] overflow-auto rounded-[14px] bg-white p-4 text-anthrazit sm:p-8"
         onClose={() => setze({ vergleichOffen: false })}
         ref={dialog}
       >

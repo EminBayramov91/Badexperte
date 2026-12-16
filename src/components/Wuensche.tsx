@@ -3,38 +3,57 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { MODELLE, UPGRADES, modell } from "@/lib/katalog";
+import { MODELLE, SONDERWUENSCHE, UPGRADES, modell, type Wunsch } from "@/lib/katalog";
 import { setze, upgrade, useProjekt } from "@/lib/projekt";
 
 import { FELD, Foto, Haken, KNOPF } from "./Teile";
 
-export function Erweiterungen({ kompakt = false }: { kompakt?: boolean }) {
+function Wahl({ w }: { w: Wunsch }) {
   const { upgrades } = useProjekt();
+  const an = upgrades.includes(w.label);
   return (
-    <ul className={`grid gap-3 ${kompakt ? "sm:grid-cols-2" : "mt-9 sm:grid-cols-2 lg:grid-cols-3"}`}>
-      {UPGRADES.map((u) => {
-        const an = upgrades.includes(u.label);
-        return (
-          <li className="min-w-0" key={u.label}>
-            <label
-              className={`flex h-full items-center gap-3 rounded-foto p-2 pr-3 sm:gap-4 sm:pr-4 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-navy ${an ? "bg-lime" : "bg-hell hover:bg-[#e6ece1]"}`}
-            >
-              <span className={`relative block shrink-0 overflow-hidden rounded-[7px] ${kompakt ? "h-16 w-16" : "h-20 w-20 sm:h-24 sm:w-28"}`}>
-                <Foto bild={u.bild} sizes="120px" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold leading-tight hyphens-auto">{u.label}</span>
-                <span className={`mt-0.5 block text-sm ${an ? "" : "text-leise"}`}>{u.text}</span>
-              </span>
-              <input checked={an} className="sr-only" onChange={() => upgrade(u.label)} type="checkbox" />
-              <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-navy ${an ? "bg-navy text-lime" : "bg-white"}`}>
-                {an && <Haken />}
-              </span>
-            </label>
-          </li>
-        );
-      })}
-    </ul>
+    <li className="min-w-0">
+      <label
+        className={`flex h-full items-center gap-3 rounded-foto border-[1.5px] bg-white p-2 pr-3 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-anthrazit sm:gap-4 sm:pr-4 ${w.bild ? "" : "min-h-[4.5rem] pl-4"} ${an ? "border-anthrazit" : "border-linie hover:border-anthrazit"}`}
+      >
+        {w.bild && (
+          <span className="relative block h-20 w-20 shrink-0 overflow-hidden rounded-[7px] sm:h-24 sm:w-28">
+            <Foto bild={w.bild} sizes="120px" />
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold leading-tight hyphens-auto">{w.label}</span>
+          <span className="mt-0.5 block text-sm text-leise">{w.text}</span>
+        </span>
+        <input checked={an} className="sr-only" onChange={() => upgrade(w.label)} type="checkbox" />
+        <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-anthrazit ${an ? "bg-anthrazit text-white" : "bg-white"}`}>
+          {an && <Haken />}
+        </span>
+      </label>
+    </li>
+  );
+}
+
+export function Erweiterungen() {
+  return (
+    <div className="mt-9 space-y-8">
+      <div>
+        <h3 className="font-bold">Andere oder zusätzliche Ausstattung</h3>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {UPGRADES.map((w) => (
+            <Wahl key={w.label} w={w} />
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 className="font-bold">Änderungen am Raum und an der Technik</h3>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {SONDERWUENSCHE.map((w) => (
+            <Wahl key={w.label} w={w} />
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -44,7 +63,7 @@ export function WohnVision() {
   const p = useProjekt();
   const [foto, setFoto] = useState("");
   const [fehler, setFehler] = useState("");
-  const m = modell(p.modell) ?? MODELLE[4];
+  const m = modell(p.modell) ?? MODELLE[2];
 
   useEffect(() => () => void (foto && URL.revokeObjectURL(foto)), [foto]);
 
@@ -62,7 +81,7 @@ export function WohnVision() {
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
         <p className="mb-2 flex min-h-12 items-center font-bold">Dein Bad heute</p>
-        <label className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-foto border-2 border-dashed border-navy bg-lime-hell text-center has-focus-visible:outline-3 has-focus-visible:outline-navy">
+        <label className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-foto border-2 border-dashed border-anthrazit bg-hell text-center has-focus-visible:outline-3 has-focus-visible:outline-anthrazit">
           {foto ? (
             // eslint-disable-next-line @next/next/no-img-element -- lokale Vorschau, kein Upload
             <img alt="Dein ausgewähltes Foto" className="absolute inset-0 h-full w-full object-cover" onError={() => { setFoto(""); setFehler("Dieses Foto lässt sich nicht anzeigen. Bitte nimm ein JPG oder PNG."); }} src={foto} />
@@ -98,7 +117,7 @@ export function WohnVision() {
         </label>
         <div className="relative aspect-[4/3] overflow-hidden rounded-foto">
           <Foto bild={m.bild} sizes="(min-width: 1024px) 420px, 100vw" />
-          <span className="absolute left-2.5 top-2.5 rounded bg-navy/85 px-2 py-1 text-xs font-medium text-white">Beispielfoto, nicht dein Raum</span>
+          <span className="absolute left-2.5 top-2.5 rounded bg-anthrazit/85 px-2 py-1 text-xs font-medium text-white">Beispielfoto, nicht dein Raum</span>
         </div>
       </div>
     </div>

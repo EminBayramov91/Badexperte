@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { RAUM_OFFEN, type Klasse, type Stil } from "./katalog";
+import { RAUM_OFFEN, RAUMGROESSEN, WUENSCHE, modell, type Klasse, type Stil } from "./katalog";
 
 /* ---------------------------------------------------------------------------
    Ein gemeinsamer Stand für Katalog, Detailseite, Berater und Anfrage.
@@ -15,14 +15,13 @@ import { RAUM_OFFEN, type Klasse, type Stil } from "./katalog";
 export interface Filter {
   klasse: Klasse | "";
   preis: number;
-  raum: string;
   art: string;
   stil: Stil | "";
   nurFavoriten: boolean;
 }
 
 export interface Beratung {
-  wichtig?: string;
+  stil?: string;
   raum?: string;
   art?: string;
   stauraum?: string;
@@ -40,7 +39,7 @@ export interface Projekt {
   vergleichOffen: boolean;
 }
 
-export const FILTER_LEER: Filter = { klasse: "", preis: 0, raum: "", art: "", stil: "", nurFavoriten: false };
+export const FILTER_LEER: Filter = { klasse: "", preis: 0, art: "", stil: "", nurFavoriten: false };
 
 const LEER: Projekt = {
   modell: "",
@@ -63,7 +62,21 @@ function laden() {
   geladen = true;
   try {
     const roh = localStorage.getItem(SCHLUESSEL);
-    if (roh) stand = { ...LEER, ...(JSON.parse(roh) as Partial<Projekt>), filter: FILTER_LEER, vergleichOffen: false };
+    if (roh) {
+      const p = { ...LEER, ...(JSON.parse(roh) as Partial<Projekt>) };
+      const gross = (r?: string) => RAUMGROESSEN.some((x) => x.label === r);
+      /* Bäder, Größen und Wünsche früherer Fassungen gibt es nicht mehr */
+      stand = {
+        modell: modell(p.modell) ? p.modell : "",
+        favoriten: p.favoriten.filter((s) => modell(s)),
+        vergleich: p.vergleich.filter((s) => modell(s)),
+        raum: gross(p.raum) ? p.raum : RAUM_OFFEN,
+        upgrades: p.upgrades.filter((u) => WUENSCHE.some((w) => w.label === u)),
+        beratung: p.beratung.stil !== undefined || gross(p.beratung.raum) ? p.beratung : {},
+        filter: FILTER_LEER,
+        vergleichOffen: false,
+      };
+    }
   } catch {
     /* Speicher gesperrt: Auswahl gilt dann nur für diesen Besuch */
   }

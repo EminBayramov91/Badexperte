@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: "Entdecke passende Badezimmer, Ausstattung und individuelle Erweiterungen. Unverbindlich anfragen und Machbarkeit prüfen lassen.",
   robots: indexieren ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: {
-    title: "100 Bäder. Ein Lieblingsbad.",
+    title: "Sechs Bäder. Ein Lieblingsbad.",
     description: "Aussuchen. Anpassen. Anfragen. Dein neues Badezimmer in Frankfurt.",
     images: ["/bilder/modelle/sofia.jpg"],
     locale: "de_DE",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#102B50" };
+export const viewport: Viewport = { themeColor: "#2B2D2E" };
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

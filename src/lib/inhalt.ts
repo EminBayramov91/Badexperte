@@ -14,8 +14,8 @@ export const BERATER = {
 
 export const ABLAUF = [
   { titel: "Lieblingsbad finden", text: "Wähle dein Wunschbad." },
-  { titel: "Wünsche ergänzen", text: "Passe die Ausstattung an." },
-  { titel: "Machbarkeit prüfen", text: "Wir klären Maße und Technik." },
+  { titel: "Wünsche ergänzen", text: "Nenne uns, was dazukommen soll." },
+  { titel: "Aufmaß vor Ort", text: "Wir messen und prüfen die Technik." },
   { titel: "Angebot erhalten", text: "Du entscheidest in Ruhe." },
 ];
 
@@ -31,46 +31,46 @@ export const WISSEN: Wissen[] = [
     id: "kosten",
     frage: "Was kostet ein neues Badezimmer in Frankfurt?",
     antwort: [
-      "Der Gesamtpreis hängt von Ausstattung, Raumgröße, Bestand und erforderlicher Technik ab.",
-      "Er besteht aus zwei Teilen: dem Badpaket mit Ausstattung und Ausbau und der Installationstechnik, also Sanitär und Elektro. Das Badpaket siehst du bei jedem Modell. Die Technik kalkulieren wir, sobald wir dein Bad kennen.",
+      "Der Gesamtpreis besteht aus zwei Teilen: der Ausstattung und dem Einbau.",
+      "Den Preis der Ausstattung siehst du bei jedem Musterbad. Er gilt ohne Einbau und Sanierung. Was der Einbau kostet, hängt von deinem Raum, den Leitungen und deinen Wünschen ab. Das rechnen wir nach dem Aufmaß aus und nennen dir den Gesamtpreis, bevor du etwas beauftragst.",
     ],
-    link: { text: "Badpakete nach Preis filtern", ziel: "/#kollektion" },
+    link: { text: "Bäder nach Preis filtern", ziel: "/#kollektion" },
   },
   {
     id: "badpaket",
-    frage: "Was ist im Badpaket enthalten?",
+    frage: "Was ist im Ausstattungspaket enthalten?",
     antwort: [
-      "Ausstattung und definierte Ausbauleistungen gemäß Modellbeschreibung.",
-      "Dazu gehören Rückbau und Entsorgung, Untergrundvorbereitung, Abdichtung, Fliesen, Sanitärausstattung, Badmöbel mit Spiegel, Montage und Abnahme, jeweils im festgelegten Umfang. Nicht enthalten ist die Installationstechnik hinter der Wand.",
+      "Genau die Produkte, die du in der Liste zum Musterbad siehst.",
+      "Nicht enthalten sind Einbau und Sanierung, Lieferung, Montagezubehör und alles, was als Option oder Sonderwunsch gekennzeichnet ist. Das alles steht einzeln im Gesamtangebot.",
     ],
-    link: { text: "Leistungen ansehen", ziel: "/#technik" },
+    link: { text: "Preis und Einbau ansehen", ziel: "/#technik" },
   },
   {
     id: "klassen",
-    frage: "Was unterscheidet die drei Klassen?",
+    frage: "Was unterscheidet die drei Kollektionen?",
     antwort: [
-      "Ausstattung und Materialien, nicht die handwerkliche Qualität.",
-      "Classic deckt den Alltag ab, Comfort bringt mehr Stauraum und Ausstattungsdetails, Exklusiv setzt auf besondere Materialien. Abdichtung, Fliesenarbeiten und Montage führen wir in allen Klassen nach demselben Standard aus.",
+      "Die Raumgröße und die Ausstattung, nicht die handwerkliche Qualität.",
+      "RAUMWUNDER ist für Bäder bis 3 m² geplant, WOHLFÜHLBAD für über 3 bis 6 m² und LIEBLINGSBAD für größere Räume mit Wanne und eigener Dusche. Die Fläche allein reicht nicht: Türen, Fenster und Anschlüsse entscheiden mit, was in deinen Raum passt.",
     ],
-    link: { text: "Die drei Preiswelten vergleichen", ziel: "/#klassen" },
+    link: { text: "Die drei Kollektionen ansehen", ziel: "/#klassen" },
   },
   {
     id: "technik-separat",
-    frage: "Warum werden Sanitär und Elektro separat geprüft?",
+    frage: "Warum kostet der Einbau extra?",
     antwort: [
-      "Anschlüsse und Leitungszustand sind individuell.",
+      "Weil jedes Haus anders gebaut ist.",
       "Ob Leitungen bleiben können, versetzt oder erneuert werden müssen, zeigt erst der Blick vor Ort. Deshalb nennen wir dafür keinen Pauschalpreis. Vor der Beauftragung bekommst du ein vollständiges Gesamtangebot.",
     ],
-    link: { text: "Sanitär- und Elektropaket ansehen", ziel: "/#technik" },
+    link: { text: "Diese Arbeiten gehören dazu", ziel: "/#technik" },
   },
   {
     id: "veraendern",
     frage: "Kann ich mein Wunschbad verändern?",
     antwort: [
-      "Erweiterungen werden auf Machbarkeit geprüft.",
+      "Ja. Wir prüfen vor Ort, ob deine Wünsche machbar sind.",
       "Du kannst zum Beispiel eine bodengleiche Dusche, eine Badewanne oder mehr Stauraum auswählen. Wir prüfen, ob Platz, Gefälle und Anschlüsse das zulassen, und nehmen es in dein Angebot auf.",
     ],
-    link: { text: "Erweiterungen auswählen", ziel: "/#erweiterungen" },
+    link: { text: "Sonderwünsche auswählen", ziel: "/#erweiterungen" },
   },
   {
     id: "altbau",
@@ -94,8 +94,8 @@ export const WISSEN: Wissen[] = [
     id: "umsetzung",
     frage: "Wie läuft die Umsetzung ab?",
     antwort: [
-      "Auswahl, technische Prüfung, Angebot, Beauftragung.",
-      "Zuerst wählst du ein Bad und ergänzt deine Wünsche. Dann prüfen wir Maße und Technik in deinem Zuhause. Danach erhältst du das Gesamtangebot und entscheidest in Ruhe.",
+      "Auswahl, Aufmaß, Angebot, Auftrag.",
+      "Zuerst wählst du ein Bad und ergänzt deine Wünsche. Dann messen wir dein Bad aus und prüfen die Technik. Danach erhältst du das Gesamtangebot und entscheidest in Ruhe.",
     ],
     link: { text: "So einfach geht’s", ziel: "/#ablauf" },
   },

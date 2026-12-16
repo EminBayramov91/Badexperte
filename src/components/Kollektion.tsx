@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { ARTEN, KLASSEN, MODELLE, PREISGRENZEN, PREISZUSATZ, RAUMGROESSEN, STILE, euro, passtArt, passtRaum, type Klasse, type Modell, type Stil } from "@/lib/katalog";
+import { ARTEN, KOLLEKTIONEN, MODELLE, PREISGRENZEN, STILE, euro, flaeche, groesse, kollektion, passtArt, preis, type Klasse, type Modell, type Stil } from "@/lib/katalog";
 import { FILTER_LEER, VERGLEICH_MAX, favorit, filtere, useProjekt, vergleichen } from "@/lib/projekt";
 
 import { CHIP, FELD, Foto, Herz, KNOPF, KONTUR, Schild } from "./Teile";
@@ -14,7 +14,7 @@ export function Herzknopf({ m, className = "" }: { m: Modell; className?: string
     <button
       aria-label={drin ? `Bad ${m.name} aus Favoriten entfernen` : `Bad ${m.name} als Favorit merken`}
       aria-pressed={drin}
-      className={`inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-navy transition-colors hover:bg-lime focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-navy ${className}`}
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-anthrazit transition-colors hover:bg-hell focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-anthrazit ${className}`}
       onClick={() => favorit(m.slug)}
       type="button"
     >
@@ -29,7 +29,7 @@ export function Vergleichshaken({ m }: { m: Modell }) {
   const voll = !drin && vergleich.length >= VERGLEICH_MAX;
   return (
     <label className={`inline-flex min-h-11 items-center gap-2.5 text-[0.95rem] font-medium ${voll ? "text-leise" : ""}`}>
-      <input checked={drin} className="h-5 w-5 accent-navy" disabled={voll} onChange={() => vergleichen(m.slug)} type="checkbox" />
+      <input checked={drin} className="h-5 w-5 accent-anthrazit" disabled={voll} onChange={() => vergleichen(m.slug)} type="checkbox" />
       {voll ? `Höchstens ${VERGLEICH_MAX} vergleichen` : "Vergleichen"}
     </label>
   );
@@ -40,20 +40,20 @@ export function Karte({ m, sizes = "(min-width: 1024px) 420px, (min-width: 480px
     <article className="group relative flex flex-col" data-modell={m.slug}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-foto bg-linie">
         <Foto bild={m.bild} sizes={sizes} />
-        <span className="absolute left-2.5 top-2.5 rounded bg-navy/85 px-2 py-1 text-xs font-medium text-white">Beispielfoto</span>
+        <span className="absolute left-2.5 top-2.5 rounded bg-anthrazit/85 px-2 py-1 text-xs font-medium text-white">Beispielfoto</span>
       </div>
       <Herzknopf className="absolute right-2.5 top-2.5 z-10" m={m} />
       {/* Schild hängt über der Fotokante */}
-      <div className="relative -mt-9 pl-3">
-        <Schild frei={m.status === "freigegeben"} name={`Bad ${m.name}`} preis={m.preis} />
+      <div className="relative -mt-14 pl-3">
+        <Schild m={m} />
       </div>
       <div className="flex flex-1 flex-col pt-3">
         <h3 className="sr-only">Bad {m.name}</h3>
         <p className="font-semibold">
-          {m.klasse}, {m.raum}, {m.art}
+          {kollektion(m.klasse).name}, {groesse(m)}
         </p>
         <p className="text-sm text-leise">
-          {PREISZUSATZ} · <span className="whitespace-nowrap">{m.id}</span>
+          {m.art}, Musterraum {flaeche(m)}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1 pt-3">
           <Link aria-label={`Bad ${m.name} ansehen`} className={`${KNOPF} max-[480px]:w-full`} href={`/bad/${m.slug}`}>
@@ -63,37 +63,6 @@ export function Karte({ m, sizes = "(min-width: 1024px) 420px, (min-width: 480px
         </div>
       </div>
     </article>
-  );
-}
-
-export function Klassenkarten() {
-  return (
-    <ul className="mt-9 grid gap-x-6 gap-y-10 md:grid-cols-3">
-      {KLASSEN.map((k) => {
-        const m = MODELLE.find((x) => x.slug === k.modell)!;
-        return (
-          <li className="flex flex-col" key={k.name}>
-            <div className="relative aspect-[3/2] overflow-hidden rounded-foto bg-linie">
-              <Foto bild={m.bild} sizes="(min-width: 768px) 440px, 100vw" />
-              <span className="absolute left-2.5 top-2.5 rounded bg-navy/85 px-2 py-1 text-xs font-medium text-white">Beispielfoto</span>
-            </div>
-            <div className="relative -mt-9 pl-3">
-              <Schild ab preis={k.ab} />
-            </div>
-            <h3 className="kopf mt-4 text-[1.9rem]">{k.name}</h3>
-            <p className="mt-1">{k.text}</p>
-            <p className="mt-2 text-sm text-leise">
-              {k.geplant} geplante Wunschbäder · {PREISZUSATZ}
-            </p>
-            <div className="mt-auto pt-4">
-              <Link className={`${KNOPF} w-full sm:w-auto`} href="/#kollektion" onClick={() => filtere({ ...FILTER_LEER, klasse: k.name })}>
-                {k.name} entdecken
-              </Link>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
@@ -113,23 +82,22 @@ export function Kollektion() {
   const treffer = MODELLE.filter(
     (m) =>
       (!f.klasse || m.klasse === f.klasse) &&
-      (!f.preis || m.preis <= f.preis) &&
-      (!f.raum || passtRaum(m, f.raum)) &&
+      (!f.preis || preis(m) <= f.preis) &&
       passtArt(m, f.art) &&
       (!f.stil || m.stil === f.stil) &&
       (!f.nurFavoriten || favoriten.includes(m.slug)),
   );
-  const aktiv = !!(f.klasse || f.preis || f.raum || f.art || f.stil || f.nurFavoriten);
-  const klassen: (Klasse | "")[] = ["", ...KLASSEN.map((k) => k.name)];
+  const aktiv = !!(f.klasse || f.preis || f.art || f.stil || f.nurFavoriten);
+  const klassen: (Klasse | "")[] = ["", ...KOLLEKTIONEN.map((k) => k.klasse)];
   /* ein Höchstpreis aus dem Berater kann zwischen den festen Stufen liegen */
   const grenzen = [...new Set([...PREISGRENZEN, ...(f.preis ? [f.preis] : [])])].sort((a, b) => a - b);
 
   return (
     <>
-      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Ausstattungsklasse">
+      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Raumgröße">
         {klassen.map((k) => (
           <button aria-pressed={f.klasse === k} className={CHIP} key={k || "alle"} onClick={() => filtere({ klasse: k })} type="button">
-            {k || "Alle Bäder"}
+            {k ? `${k}, ${kollektion(k).groesse}` : "Alle Bäder"}
           </button>
         ))}
         <button aria-pressed={f.nurFavoriten} className={`${CHIP} gap-2`} onClick={() => filtere({ nurFavoriten: !f.nurFavoriten })} type="button">
@@ -137,19 +105,13 @@ export function Kollektion() {
         </button>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Auswahl label="Max. Beispielpreis" onWert={(w) => filtere({ preis: Number(w) })} wert={String(f.preis)}>
+      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+        <Auswahl label="Ausstattung bis" onWert={(w) => filtere({ preis: Number(w) })} wert={String(f.preis)}>
           <option value="0">Alle</option>
           {grenzen.map((p) => (
             <option key={p} value={p}>
               {euro(p)}
             </option>
-          ))}
-        </Auswahl>
-        <Auswahl label="Raumgröße" onWert={(w) => filtere({ raum: w })} wert={f.raum}>
-          <option value="">Alle</option>
-          {RAUMGROESSEN.map((r) => (
-            <option key={r.label}>{r.label}</option>
           ))}
         </Auswahl>
         <Auswahl label="Dusche/Wanne" onWert={(w) => filtere({ art: w })} wert={f.art}>
@@ -171,7 +133,7 @@ export function Kollektion() {
           {treffer.length === 1 ? "1 Musterbad" : `${treffer.length} Musterbäder`}
         </p>
         {aktiv && (
-          <button className="min-h-11 font-semibold underline underline-offset-4 hover:decoration-lime hover:decoration-2" onClick={() => filtere(FILTER_LEER)} type="button">
+          <button className="min-h-11 font-semibold underline underline-offset-4" onClick={() => filtere(FILTER_LEER)} type="button">
             Filter zurücksetzen
           </button>
         )}

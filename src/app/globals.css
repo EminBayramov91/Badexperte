@@ -1,23 +1,26 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   BADEXPERTE — Farben laut Entwickleranweisung
-   navy #102B50, lime #B8E632, white #FFFFFF, hell #F3F6F1. Text auf Lime
-   immer dunkel. Kein Orange, kein Gelb.
+   BADEXPERTE — Farben laut Umsetzungsbriefing vom 15.12.2026
+   Weiß, warmes Beige und Naturtöne, dazu Anthrazit. Lime nur noch für den
+   Punkt im Logo, die Hauptaktion und den ausgewählten Punkt im Raum.
+   Text auf Lime immer dunkel.
 
    Formsprache: ein Ausstellungsraum. Fotos stehen frei, ohne Kartenrahmen;
-   an jedem Bad hängt ein Preisschild in Lime (.schild).
+   an jedem Bad hängt ein weißes Preisschild (.schild).
 --------------------------------------------------------------------------- */
 
 @theme {
-  --color-navy: #102b50;
-  --color-navy-tief: #081b35;
+  --color-anthrazit: #2b2d2e;
+  --color-anthrazit-tief: #1c1e1f;
   --color-lime: #b8e632;
   --color-lime-hell: #cdf35a;
-  --color-hell: #f3f6f1;
-  --color-linie: #d7dfd9;
+  --color-hell: #f6f1e8;
+  /* Hintergrund der Raumansicht */
+  --color-buehne: #e8dfd1;
+  --color-linie: #ddd4c6;
   /* Hilfstext auf Weiß und Hell, über 5:1 */
-  --color-leise: #52637a;
+  --color-leise: #5f584d;
   --color-fehler: #b4232b;
 
   --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
@@ -34,7 +37,7 @@ html {
 
 body {
   background: #fff;
-  color: var(--color-navy);
+  color: var(--color-anthrazit);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.55;
@@ -51,7 +54,7 @@ label:has(input[type="file"]) {
 /* Eigener Pfeil in allen Auswahlfeldern: der des Browsers klebt am Rand */
 select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23102B50' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 5 4.5 4.5L11.5 5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%232B2D2E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 5 4.5 4.5L11.5 5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1rem center;
   padding-right: 2.6rem;
@@ -73,9 +76,10 @@ select {
 /* Preisschild mit Loch, wie es im Möbelhaus an der Ware hängt */
 .schild {
   position: relative;
-  background: var(--color-lime);
-  color: var(--color-navy);
+  background: #fff;
+  color: var(--color-anthrazit);
   border-radius: 6px;
+  box-shadow: 0 1px 5px rgb(28 30 31 / 0.22);
   padding: 0.5rem 0.9rem 0.55rem 1.9rem;
   line-height: 1.15;
 }
@@ -89,7 +93,7 @@ select {
   height: 0.6rem;
   margin-top: -0.3rem;
   border-radius: 50%;
-  background: var(--color-navy);
+  background: var(--color-anthrazit);
 }
 
 details > summary {
@@ -100,7 +104,7 @@ details > summary::-webkit-details-marker {
 }
 
 dialog::backdrop {
-  background: rgb(8 27 53 / 0.7);
+  background: rgb(28 30 31 / 0.7);
 }
 
 .ein {

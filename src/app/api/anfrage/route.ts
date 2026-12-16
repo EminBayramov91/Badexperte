@@ -1,4 +1,4 @@
-import { RAUMGROESSEN, RAUM_OFFEN, UPGRADES, euro, modell } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, PREISSTAND, RAUMGROESSEN, RAUM_OFFEN, WUENSCHE, euro, flaeche, kollektion, modell, preis, raummass, stueckliste } from "@/lib/katalog";
 import { versende } from "@/lib/mail";
 
 /* ---------------------------------------------------------------------------
@@ -66,22 +66,31 @@ export async function POST(anfrage: Request) {
       ["Name", name],
       ["Telefon", telefon],
       ["Postleitzahl", plz],
-      ["Wunschbad", m ? `Bad ${m.name} (${m.id}, ${m.klasse})` : "Noch unentschieden"],
-      ["Beispielpreis", m ? `${euro(m.preis)}, Preisstand: ${m.preisstand}` : ""],
+      ["Wunschbad", m ? `Bad ${m.name} (${m.id}, ${kollektion(m.klasse).name} ${m.klasse})` : "Noch unentschieden"],
+      ["Beispielpreis", m ? `${euro(preis(m))}, ${AUSSTATTUNG_HINWEIS}. Preisstand: ${PREISSTAND}` : ""],
+      ["Musterraum", m ? `${raummass(m)}, ${flaeche(m)}` : ""],
       ["Raumgröße", raum === RAUM_OFFEN || RAUMGROESSEN.some((r) => r.label === raum) ? raum : ""],
       [
-        "Erweiterungen",
+        "Sonderwünsche",
         liste(p.upgrades)
-          .filter((u) => UPGRADES.some((x) => x.label === u))
+          .filter((u) => WUENSCHE.some((x) => x.label === u))
           .join(", "),
       ],
       ["Favoriten", namen(p.favoriten)],
       ["Verglichen", namen(p.vergleich)],
       [
         "Aus der Beratung",
-        [text(b.wichtig, 40), text(b.raum, 40), text(b.art, 40), text(b.stauraum, 40) && `Stauraum: ${text(b.stauraum, 40)}`, typeof b.budget === "number" && `Budget bis ${euro(b.budget)}`]
+        [text(b.stil, 40), text(b.raum, 40), text(b.art, 40), text(b.stauraum, 40) && `Stauraum: ${text(b.stauraum, 40)}`, typeof b.budget === "number" && `Ausstattung bis ${euro(b.budget)}`]
           .filter(Boolean)
           .join(" · "),
+      ],
+      [
+        "Stückliste",
+        m
+          ? stueckliste(m)
+              .map((z) => `${z.nr}. ${z.menge} × ${z.name}${z.kbn ? ` (KBN ${z.kbn})` : ", noch offen"}${z.option ? " – Option, nicht im Preis" : ""}`)
+              .join("; ")
+          : "",
       ],
       ["Quelle", text(daten.quelle, 200)],
       ["Vorgangsnummer", vorgang],

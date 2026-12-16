@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 import { DATENSCHUTZ, TELEFON, TELEFON_LINK } from "@/lib/inhalt";
-import { MODELLE, RAUMGROESSEN, RAUM_OFFEN, euro, modell } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, KOLLEKTIONEN, MODELLE, RAUMGROESSEN, RAUM_OFFEN, euro, modell, preis } from "@/lib/katalog";
 import { setze, upgrade, useProjekt } from "@/lib/projekt";
 
 import { FELD, Foto, KNOPF } from "./Teile";
@@ -79,7 +79,7 @@ export function Anfrage() {
 
   if (status === "fertig") {
     return (
-      <div className="rounded-[14px] bg-lime p-6 text-navy sm:p-10" role="status">
+      <div className="rounded-[14px] bg-hell p-6 text-anthrazit sm:p-10" role="status">
         <p className="kopf text-[1.8rem]">Danke, deine Anfrage ist bei uns.</p>
         <p className="mt-3 text-lg">Wir rufen dich zurück und besprechen {m ? `Bad ${m.name}` : "dein Wunschbad"} mit dir. Bis dahin ist nichts verbindlich.</p>
       </div>
@@ -100,7 +100,7 @@ export function Anfrage() {
 
   return (
     <form
-      className="rounded-[14px] bg-white p-5 text-navy sm:p-8"
+      className="rounded-[14px] bg-white p-5 text-anthrazit sm:p-8"
       noValidate
       onFocus={() => {
         begonnen.current ||= Date.now();
@@ -116,7 +116,7 @@ export function Anfrage() {
         )}
         <p aria-live="polite">
           <span className="kopf block text-[1.25rem]">{m ? `Bad ${m.name}` : "Noch kein Wunschbad ausgewählt"}</span>
-          <span className="text-sm text-leise">{m ? `${euro(m.preis)} Beispielpreis, Technik nach Prüfung` : "Kein Problem, wir beraten dich am Telefon."}</span>
+          <span className="text-sm text-leise">{m ? `${euro(preis(m))} Beispielpreis. ${AUSSTATTUNG_HINWEIS}.` : "Kein Problem, wir beraten dich am Telefon."}</span>
         </p>
       </div>
 
@@ -125,10 +125,14 @@ export function Anfrage() {
           Dein Wunschbad
           <select className={`${FELD} mt-1.5 font-medium`} onChange={(e) => setze({ modell: e.target.value })} value={p.modell}>
             <option value="">Noch unentschieden</option>
-            {MODELLE.map((x) => (
-              <option key={x.slug} value={x.slug}>
-                Bad {x.name} ({x.klasse})
-              </option>
+            {KOLLEKTIONEN.map((k) => (
+              <optgroup key={k.klasse} label={`${k.name}, ${k.groesse}`}>
+                {MODELLE.filter((x) => x.klasse === k.klasse).map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    Bad {x.name} ({x.klasse}, {x.art})
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -145,11 +149,11 @@ export function Anfrage() {
 
       {p.upgrades.length > 0 && (
         <div className="mt-4">
-          <p className="font-semibold">Deine Erweiterungen</p>
+          <p className="font-semibold">Deine Sonderwünsche</p>
           <ul className="mt-1.5 flex flex-wrap gap-2">
             {p.upgrades.map((u) => (
               <li key={u}>
-                <button aria-label={`${u} entfernen`} className="inline-flex min-h-11 items-center gap-2 rounded-knopf bg-lime px-3 text-sm font-semibold hover:bg-lime-hell" onClick={() => upgrade(u)} type="button">
+                <button aria-label={`${u} entfernen`} className="inline-flex min-h-11 items-center gap-2 rounded-knopf bg-hell px-3 text-sm font-semibold hover:bg-buehne" onClick={() => upgrade(u)} type="button">
                   {u} <span aria-hidden="true">×</span>
                 </button>
               </li>
@@ -178,7 +182,7 @@ export function Anfrage() {
       <input aria-hidden="true" autoComplete="off" className="absolute -left-[9999px] h-px w-px" name="webseite" tabIndex={-1} />
 
       <label className="mt-5 flex items-start gap-3 text-[0.95rem]">
-        <input className="mt-0.5 h-6 w-6 shrink-0 accent-navy" required type="checkbox" {...feld("datenschutz")} />
+        <input className="mt-0.5 h-6 w-6 shrink-0 accent-anthrazit" required type="checkbox" {...feld("datenschutz")} />
         <span>
           Ich habe die{" "}
           <a className="font-semibold underline underline-offset-2" href={DATENSCHUTZ} rel="noopener" target="_blank">
@@ -200,7 +204,7 @@ export function Anfrage() {
       </button>
       <p className="mt-3 text-sm text-leise">
         Kostenlos · Unverbindlich · Keine Kaufverpflichtung. Lieber anrufen?{" "}
-        <a className="font-semibold text-navy underline underline-offset-2" href={TELEFON_LINK}>
+        <a className="font-semibold text-anthrazit underline underline-offset-2" href={TELEFON_LINK}>
           {TELEFON}
         </a>
       </p>

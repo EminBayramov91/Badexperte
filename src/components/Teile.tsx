@@ -1,17 +1,17 @@
 import Image from "next/image";
 
-import { euro, type Bild } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, euro, preis, type Bild, type Modell } from "@/lib/katalog";
 
 /* Bausteine ohne Zustand */
 
 const FOKUS = "focus-visible:outline-3 focus-visible:outline-offset-2";
 
-export const KNOPF = `inline-flex min-h-12 items-center justify-center gap-2 rounded-knopf bg-lime px-5 py-2.5 text-center font-bold leading-tight text-navy transition-colors hover:bg-lime-hell focus-visible:outline-navy disabled:opacity-50 ${FOKUS}`;
-export const KONTUR = `inline-flex min-h-12 items-center justify-center gap-2 rounded-knopf border-[1.5px] border-navy bg-white px-5 py-2.5 text-center font-semibold leading-tight text-navy transition-colors hover:bg-hell focus-visible:outline-navy disabled:opacity-40 ${FOKUS}`;
+export const KNOPF = `inline-flex min-h-12 items-center justify-center gap-2 rounded-knopf bg-lime px-5 py-2.5 text-center font-bold leading-tight text-anthrazit transition-colors hover:bg-lime-hell focus-visible:outline-anthrazit disabled:opacity-50 ${FOKUS}`;
+export const KONTUR = `inline-flex min-h-12 items-center justify-center gap-2 rounded-knopf border-[1.5px] border-anthrazit bg-white px-5 py-2.5 text-center font-semibold leading-tight text-anthrazit transition-colors hover:bg-hell focus-visible:outline-anthrazit disabled:opacity-40 ${FOKUS}`;
 /** Auswahlknopf in Filtern: aria-pressed steuert die Farbe */
-export const CHIP = `inline-flex min-h-11 items-center rounded-knopf border-[1.5px] border-[#8b99a8] bg-white px-4 font-semibold text-navy transition-colors hover:border-navy aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white focus-visible:outline-navy ${FOKUS}`;
+export const CHIP = `inline-flex min-h-11 items-center rounded-knopf border-[1.5px] border-[#948a7b] bg-white px-4 font-semibold text-anthrazit transition-colors hover:border-anthrazit aria-pressed:border-anthrazit aria-pressed:bg-anthrazit aria-pressed:text-white focus-visible:outline-anthrazit ${FOKUS}`;
 export const FELD =
-  "min-h-12 w-full rounded-knopf border-[1.5px] border-[#8b99a8] bg-white px-3.5 text-navy focus-visible:border-navy focus-visible:outline-3 focus-visible:outline-lime aria-[invalid=true]:border-fehler";
+  "min-h-12 w-full rounded-knopf border-[1.5px] border-[#948a7b] bg-white px-3.5 text-anthrazit focus-visible:border-anthrazit focus-visible:outline-3 focus-visible:outline-anthrazit aria-[invalid=true]:border-fehler";
 
 export const RAHMEN = "mx-auto w-full max-w-[1368px] px-4 sm:px-6";
 
@@ -54,24 +54,27 @@ export function Herz({ voll = false, className = "h-6 w-6" }: { voll?: boolean; 
 export function Titel({ marke, children, hell = false }: { marke?: string; children: React.ReactNode; hell?: boolean }) {
   return (
     <div className="max-w-[820px]">
-      {marke && <p className={`text-[0.95rem] font-semibold ${hell ? "text-lime" : "text-leise"}`}>{marke}</p>}
+      {marke && <p className={`text-[0.95rem] font-semibold ${hell ? "text-white/80" : "text-leise"}`}>{marke}</p>}
       <h2 className="kopf mt-1.5 text-[2.1rem] sm:text-[2.75rem]">{children}</h2>
     </div>
   );
 }
 
-/** Das Preisschild: jeder Preis trägt den Hinweis „Beispielpreis“, bis RADEX ihn freigibt */
-export function Schild({ name, preis, ab = false, gross = false, frei = false }: { name?: string; preis: number; ab?: boolean; gross?: boolean; frei?: boolean }) {
+/** Das Preisschild: der Preis gilt nur für die Ausstattung, das steht immer mit drauf */
+export function Schild({ m, klein = false }: { m: Modell; klein?: boolean }) {
   return (
     <span className="schild inline-block">
       <span className="block text-[0.8rem] font-semibold">
-        {name}
-        {name && !frei ? " · " : ""}
-        {frei ? "" : "Beispielpreis"}
+        Bad {m.name}
+        {m.status !== "freigegeben" && <span className={klein ? "max-sm:block max-sm:font-normal" : ""}>{klein ? <span className="max-sm:hidden"> · </span> : " · "}Beispielpreis</span>}
       </span>
-      <span className={`kopf block font-extrabold ${gross ? "text-[2.1rem]" : "text-[1.5rem]"}`}>
-        {ab ? "ab " : ""}
-        {euro(preis)}
+      <span className="kopf block text-[1.5rem] font-extrabold max-[359px]:text-[1.3rem]">
+        <span className="whitespace-nowrap">{euro(preis(m))}</span>
+      </span>
+      <span className="block max-w-[11.5rem] text-[0.78rem] leading-snug">
+        {/* auf schmalen Kacheln die Kurzform, der volle Satz steht im Hero darüber */}
+        {klein && <span className="sm:hidden">Nur Ausstattung</span>}
+        <span className={klein ? "max-sm:hidden" : ""}>{AUSSTATTUNG_HINWEIS}</span>
       </span>
     </span>
   );
