@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Gabarito, Instrument_Sans } from "next/font/google";
 
 import { Fusszeile, Kopfzeile } from "@/components/Rahmen";
+import { SanfteKlappen } from "@/components/SanfteKlappen";
 import { Vergleichsleiste } from "@/components/Vergleich";
 
 import "./globals.css";
@@ -40,6 +41,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
         {children}
         <Fusszeile />
         <Vergleichsleiste />
+        <SanfteKlappen />
       </body>
     </html>
   );

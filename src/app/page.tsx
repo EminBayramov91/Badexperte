@@ -191,7 +191,7 @@ export default function Startseite() {
               <details className="group border-b border-[#c9bfae]" id={w.id} key={w.id} open={i === 0}>
                 <summary className="flex min-h-14 items-center justify-between gap-4 py-3.5">
                   <h3 className="kopf text-[1.2rem]">{w.frage}</h3>
-                  <span aria-hidden="true" className="relative h-5 w-5 shrink-0 before:absolute before:left-0 before:top-[9px] before:h-[2.5px] before:w-5 before:bg-anthrazit after:absolute after:left-[8.75px] after:top-0 after:h-5 after:w-[2.5px] after:bg-anthrazit group-open:after:hidden" />
+                  <span aria-hidden="true" className="relative h-5 w-5 shrink-0 before:absolute before:left-0 before:top-[9px] before:h-[2.5px] before:w-5 before:bg-anthrazit after:absolute after:left-[8.75px] after:top-0 after:h-5 after:w-[2.5px] after:bg-anthrazit after:transition-transform after:duration-[380ms] group-[&[open]:not([data-schliesst])]:after:rotate-90" />
                 </summary>
                 <div className="max-w-[720px] pb-5">
                   {w.antwort.map((a) => (
