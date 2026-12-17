@@ -1,22 +1,18 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
 
-import { AUSSTATTUNG_HINWEIS, euro, flaeche, groesse, kollektion, modell, preis, raummass, stueckliste, type Modell } from "@/lib/katalog";
-import { setze, useProjekt, vergleichen } from "@/lib/projekt";
+import { AUSSTATTUNG_HINWEIS, euro, flaeche, groesse, kollektion, modell, preis, raummass, type Modell } from "@/lib/katalog";
+import { oeffne, setze, useProjekt, vergleichen } from "@/lib/projekt";
 
-import { Badbild } from "./Raumbild";
-import { KNOPF, KONTUR, RAHMEN } from "./Teile";
+import { Badbild, KNOPF, KONTUR, RAHMEN, TEXTLINK } from "./Teile";
 
 /* Leiste am unteren Rand, sobald ein Bad markiert ist, und der Vergleich
-   selbst. Auf dem Telefon steht hier sonst die Hauptaktion. */
+   selbst. Auf dem Telefon stehen hier sonst LiveBeratung und Termin. */
 export function Vergleichsleiste() {
   const { vergleich, vergleichOffen } = useProjekt();
   const dialog = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
-  const pfad = usePathname();
-  const [imFormular, setImFormular] = useState(false);
   const baeder = vergleich.map((s) => modell(s)).filter((m): m is Modell => !!m);
 
   useEffect(() => {
@@ -26,33 +22,17 @@ export function Vergleichsleiste() {
     if (!vergleichOffen && d.open) d.close();
   }, [vergleichOffen]);
 
-  /* Neben dem Formular braucht es keine zweite Anfrage-Taste */
-  useEffect(() => {
-    const ziel = document.getElementById("anfrage");
-    if (!ziel) return;
-    const b = new IntersectionObserver(([e]) => setImFormular(e.isIntersecting));
-    b.observe(ziel);
-    return () => {
-      b.disconnect();
-      setImFormular(false);
-    };
-  }, [pfad]);
-
-  const anfragen = (m: Modell) => {
-    setze({ modell: m.slug, vergleichOffen: false });
-    router.push("/#anfrage");
-  };
-
   const zeilen: [string, (m: Modell) => string][] = [
     ["Beispielpreis", (m) => euro(preis(m))],
     ["Gilt für", () => AUSSTATTUNG_HINWEIS],
     ["Kollektion", (m) => `${kollektion(m.klasse).name}, ${groesse(m)}`],
     ["Musterraum", (m) => `${raummass(m)}, ${flaeche(m)}`],
-    ["Waschplatz", (m) => stueckliste(m).find((z) => z.kategorie === "Waschbecken")!.masse],
-    ["WC", (m) => (stueckliste(m).some((z) => z.kbn === "DEDWWC") ? "Dusch-WC" : "Wand-WC")],
+    ["Waschplatz", (m) => m.waschtisch],
+    ["WC", (m) => (m.merkmale.includes("Dusch-WC") ? "Dusch-WC" : "Wand-WC")],
     ["Dusche/Wanne", (m) => m.art],
     ["Stil", (m) => m.stil],
-    ["Einbau", () => "Angebot nach Aufmaß"],
+    ["Stauraum", (m) => (m.merkmale.includes("Hochschrank") ? "Mit Hochschrank" : "Ohne Hochschrank")],
+    ["Handwerksleistungen", () => "Nach Vor-Ort-Termin"],
   ];
 
   return (
@@ -73,20 +53,25 @@ export function Vergleichsleiste() {
             </div>
           </div>
         </div>
-      ) : imFormular ? null : (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linie bg-white p-3 sm:hidden">
-          <button className={`${KNOPF} w-full`} onClick={() => router.push("/#anfrage")} type="button">
-            Mein Wunschbad anfragen
+      ) : (
+        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-linie bg-white p-2.5 lg:hidden">
+          <button className={`${KONTUR} whitespace-nowrap px-2 max-[359px]:text-[0.95rem]`} onClick={() => oeffne("live")} type="button">
+            LiveBeratung
+          </button>
+          <button aria-label="Kostenlosen Vor-Ort-Termin vereinbaren" className={`${KNOPF} whitespace-nowrap px-2 max-[359px]:text-[0.95rem]`} onClick={() => oeffne("termin")} type="button">
+            Vor-Ort-Termin
           </button>
         </div>
       )}
 
       <dialog
         aria-labelledby="vergleich-titel"
-        className="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-1.5rem))] overflow-auto rounded-[14px] bg-white p-4 text-anthrazit sm:p-8"
+        className="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-1.5rem))] overflow-auto rounded-[14px] bg-white p-0 text-anthrazit"
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         onClose={() => setze({ vergleichOffen: false })}
         ref={dialog}
       >
+        <div className="p-4 sm:p-8">
         <div className="flex items-center justify-between gap-4">
           <h2 className="kopf text-[1.8rem]" id="vergleich-titel">
             Badvergleich
@@ -130,8 +115,16 @@ export function Vergleichsleiste() {
                   <td />
                   {baeder.map((m) => (
                     <td className="px-2 pt-4 align-top" key={m.slug}>
-                      <button className={`${KONTUR} w-full`} onClick={() => anfragen(m)} type="button">
-                        Bad {m.name} anfragen
+                      <Link aria-label={`Bad ${m.name} ansehen`} className={`${KONTUR} w-full`} href={`/bad/${m.slug}`} onClick={() => setze({ vergleichOffen: false })}>
+                        Bad ansehen
+                      </Link>
+                      <button
+                        aria-label={`Vor-Ort-Termin zu Bad ${m.name} vereinbaren`}
+                        className={`${KNOPF} mt-2 w-full`}
+                        onClick={() => setze({ modell: m.slug, vergleichOffen: false, fenster: "termin" })}
+                        type="button"
+                      >
+                        Vor-Ort-Termin
                       </button>
                       <button className="mt-1 min-h-11 w-full text-sm font-semibold underline underline-offset-4" onClick={() => vergleichen(m.slug)} type="button">
                         Entfernen
@@ -143,8 +136,14 @@ export function Vergleichsleiste() {
             </table>
           </div>
         ) : (
-          <p className="mt-4">Wähle bis zu drei Bäder aus.</p>
+          <p className="mt-4">
+            Wähle bis zu drei Bäder aus.{" "}
+            <Link className={TEXTLINK} href="/#kollektion" onClick={() => setze({ vergleichOffen: false })}>
+              Zur Kollektion
+            </Link>
+          </p>
         )}
+        </div>
       </dialog>
     </>
   );

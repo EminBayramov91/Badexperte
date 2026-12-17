@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DATENSCHUTZ, IMPRESSUM, TELEFON, TELEFON_LINK } from "@/lib/inhalt";
-import { filtere, useProjekt } from "@/lib/projekt";
+import { FILTER_LEER, filtere, useProjekt } from "@/lib/projekt";
 
-import { Herz, KNOPF, RAHMEN } from "./Teile";
+import { TerminKnopf } from "./Knoepfe";
+import { Herz, RAHMEN } from "./Teile";
 
 const WEGE = [
   ["Badkollektion", "/#kollektion"],
@@ -45,20 +46,18 @@ export function Kopfzeile() {
             aria-label={`Favoriten anzeigen, ${favoriten.length} gespeichert`}
             className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 font-bold hover:underline hover:underline-offset-8"
             href="/#kollektion"
-            onClick={() => filtere({ nurFavoriten: favoriten.length > 0 })}
+            onClick={() => filtere({ ...FILTER_LEER, nurFavoriten: favoriten.length > 0 })}
           >
             <Herz voll={favoriten.length > 0} />
             {favoriten.length}
           </Link>
-          <div className="hidden sm:block">
-            <Link className={KNOPF} href="/#anfrage">
-              Mein Wunschbad anfragen
-            </Link>
+          <div className="hidden lg:block">
+            <TerminKnopf />
           </div>
           <button
             aria-controls="menue"
             aria-expanded={menue}
-            className="min-h-11 rounded-knopf border-[1.5px] border-white px-3.5 font-semibold xl:hidden"
+            className="min-h-11 rounded-knopf border-[1.5px] border-white px-3.5 font-semibold max-[359px]:px-2 max-[359px]:text-sm xl:hidden"
             onClick={() => setMenue(!menue)}
             type="button"
           >
@@ -68,7 +67,7 @@ export function Kopfzeile() {
       </div>
       {menue && (
         <nav aria-label="Menü" className={`${RAHMEN} absolute inset-x-0 top-full bg-anthrazit pb-5 xl:hidden`} id="menue">
-          {[...WEGE, ["Anfrage", "/#anfrage"] as const].map(([t, z]) => (
+          {[...WEGE, ["Vor-Ort-Termin", "/#anfrage"] as const].map(([t, z]) => (
             <Link className="kopf flex min-h-14 items-center border-t border-white/20 text-[1.35rem] hover:underline hover:underline-offset-8" href={z} key={z} onClick={() => setMenue(false)}>
               {t}
             </Link>
@@ -81,7 +80,7 @@ export function Kopfzeile() {
 
 export function Fusszeile() {
   return (
-    <footer className="bg-anthrazit pb-28 pt-14 text-white sm:pb-14">
+    <footer className="bg-anthrazit pb-28 pt-14 text-white lg:pb-16">
       <div className={`${RAHMEN} grid gap-10 md:grid-cols-[1.5fr_1fr]`}>
         <div>
           <p className="kopf text-[2.2rem] sm:text-[3rem]">

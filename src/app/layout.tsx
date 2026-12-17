@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Gabarito, Instrument_Sans } from "next/font/google";
 
+import { Anker } from "@/components/Anker";
 import { NurWebsite } from "@/components/NurWebsite";
+import { Projektfenster } from "@/components/Projektfenster";
 import { Fusszeile, Kopfzeile } from "@/components/Rahmen";
 import { SanfteKlappen } from "@/components/SanfteKlappen";
 import { Vergleichsleiste } from "@/components/Vergleich";
+import { BAEDERZAHL } from "@/lib/katalog";
 
 import "./globals.css";
 
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
   description: "Entdecke passende Badezimmer, Ausstattung und individuelle Erweiterungen. Unverbindlich anfragen und Machbarkeit prüfen lassen.",
   robots: indexieren ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: {
-    title: "Sechs Bäder. Ein Lieblingsbad.",
+    title: `${BAEDERZAHL}. Ein Lieblingsbad.`,
     description: "Aussuchen. Anpassen. Anfragen. Dein neues Badezimmer in Frankfurt.",
     images: ["/bilder/musterbad/isabella.webp"],
     locale: "de_DE",
@@ -45,6 +48,8 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
         <NurWebsite>
           <Fusszeile />
           <Vergleichsleiste />
+          <Projektfenster />
+          <Anker />
         </NurWebsite>
         <SanfteKlappen />
       </body>

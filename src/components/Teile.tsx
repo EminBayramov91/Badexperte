@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { AUSSTATTUNG_HINWEIS, euro, preis, type Bild, type Modell } from "@/lib/katalog";
+import { AUSSTATTUNG_HINWEIS, PREIS_FUSSNOTE, euro, freigegeben, preis, type Bild, type Modell } from "@/lib/katalog";
 
 /* Bausteine ohne Zustand */
 
@@ -12,8 +12,11 @@ export const KONTUR = `inline-flex min-h-12 items-center justify-center gap-2 ro
 export const CHIP = `inline-flex min-h-11 items-center rounded-knopf border-[1.5px] border-[#948a7b] bg-white px-4 font-semibold text-anthrazit transition-colors hover:border-anthrazit aria-pressed:border-anthrazit aria-pressed:bg-anthrazit aria-pressed:text-white focus-visible:outline-anthrazit ${FOKUS}`;
 export const FELD =
   "min-h-12 w-full rounded-knopf border-[1.5px] border-[#948a7b] bg-white px-3.5 text-anthrazit focus-visible:border-anthrazit focus-visible:outline-3 focus-visible:outline-anthrazit aria-[invalid=true]:border-fehler";
+export const TEXTLINK = "inline-flex min-h-11 items-center font-semibold underline underline-offset-4";
 
-export const RAHMEN = "mx-auto w-full max-w-[1368px] px-4 sm:px-6";
+/** Inhalt höchstens 1280 px breit */
+export const RAHMEN = "mx-auto w-full max-w-[1328px] px-4 sm:px-6";
+export const ABSCHNITT = "py-12 sm:py-16";
 
 export function Foto({ bild, sizes, zuerst = false }: { bild: Bild; sizes: string; zuerst?: boolean }) {
   return (
@@ -51,13 +54,51 @@ export function Herz({ voll = false, className = "h-6 w-6" }: { voll?: boolean; 
   );
 }
 
-export function Titel({ marke, children, hell = false }: { marke?: string; children: React.ReactNode; hell?: boolean }) {
+export function Pfeil({ links = false }: { links?: boolean }) {
   return (
-    <div className="max-w-[820px]">
-      {marke && <p className={`text-[0.95rem] font-semibold ${hell ? "text-white/80" : "text-leise"}`}>{marke}</p>}
-      <h2 className="kopf mt-1.5 text-[2.1rem] sm:text-[2.75rem]">{children}</h2>
+    <svg aria-hidden="true" className={`h-5 w-5 ${links ? "rotate-180" : ""}`} fill="none" viewBox="0 0 20 20">
+      <path d="m7.5 4 6 6-6 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+    </svg>
+  );
+}
+
+export function Kreuz({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={className} fill="none" viewBox="0 0 20 20">
+      <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeLinecap="round" strokeWidth="2.2" />
+    </svg>
+  );
+}
+
+export function Titel({ text, children, hell = false }: { text?: React.ReactNode; children: React.ReactNode; hell?: boolean }) {
+  return (
+    <div className="max-w-[760px]">
+      <h2 className="kopf text-[1.85rem] sm:text-[2.5rem]">{children}</h2>
+      {text && <p className={`mt-3 text-lg ${hell ? "text-white/85" : ""}`}>{text}</p>}
     </div>
   );
+}
+
+/** Kopf einer Klappe mit dem Plus, das sich beim Öffnen dreht. Gehört in <details className="group/klappe">. */
+export function Klappenkopf({ children }: { children: React.ReactNode }) {
+  return (
+    <summary className="flex min-h-14 items-center justify-between gap-4 py-3 focus-visible:outline-3 focus-visible:outline-anthrazit">
+      {children}
+      <span
+        aria-hidden="true"
+        className="relative h-5 w-5 shrink-0 before:absolute before:left-0 before:top-[9px] before:h-[2.5px] before:w-5 before:bg-current after:absolute after:left-[8.75px] after:top-0 after:h-5 after:w-[2.5px] after:bg-current after:transition-transform after:duration-[380ms] group-[&[open]:not([data-schliesst])]/klappe:after:rotate-90"
+      />
+    </summary>
+  );
+}
+
+/** Bild eines Musterbads. Füllt den umgebenden Rahmen. */
+export function Badbild({ m, sizes, zuerst = false }: { m: Modell; sizes: string; zuerst?: boolean }) {
+  return <Foto bild={m.bild} sizes={sizes} zuerst={zuerst} />;
+}
+
+export function Marke({ children }: { children: React.ReactNode }) {
+  return <span className="absolute left-2.5 top-2.5 z-[1] rounded bg-anthrazit px-2 py-1 text-xs font-medium text-white">{children}</span>;
 }
 
 /** Das Preisschild: der Preis gilt nur für die Ausstattung, das steht immer mit drauf */
@@ -66,12 +107,24 @@ export function Schild({ m }: { m: Modell }) {
     <span className="schild inline-block">
       <span className="block text-[0.8rem] font-semibold">
         Bad {m.name}
-        {m.status !== "freigegeben" && " · Beispielpreis"}
+        {!freigegeben(m) && " · Beispielpreis"}
       </span>
       <span className="kopf block text-[1.5rem] font-extrabold max-[359px]:text-[1.3rem]">
         <span className="whitespace-nowrap">{euro(preis(m))}</span>
       </span>
       <span className="block max-w-[11.5rem] text-[0.78rem] leading-snug">{AUSSTATTUNG_HINWEIS}</span>
     </span>
+  );
+}
+
+/** Preis der Ausstattung mit allem, was direkt daneben stehen muss */
+export function Ausstattungspreis({ m }: { m: Modell }) {
+  return (
+    <div>
+      <p className="text-sm font-semibold text-leise">{freigegeben(m) ? "Ausstattungspaket" : "Ausstattungspaket, Beispielpreis"}</p>
+      <p className="kopf text-[2.5rem] font-extrabold">{euro(preis(m))}</p>
+      <p className="font-bold">{AUSSTATTUNG_HINWEIS}</p>
+      <p className="mt-1 text-sm text-leise">{PREIS_FUSSNOTE}</p>
+    </div>
   );
 }

@@ -2,29 +2,31 @@
 
 import { useMemo, useRef, useState } from "react";
 
-import { flaeche, menge, raummass, stueckliste, type Modell, type Zeile } from "@/lib/katalog";
+import { flaeche, menge, raummass, type Modell } from "@/lib/katalog";
 import { KATEGORIEN } from "@/lib/produkte";
-import { zeichne, type P2, type Planform, type Zeichnung } from "@/lib/raum";
+import type { Zeile } from "@/lib/raeume";
+import { zeichne, type P2, type Planform, type Raum, type Zeichnung } from "@/lib/raum";
 
-import { Raumbild, punkte } from "./Raumbild";
-import { Foto, KONTUR } from "./Teile";
+import { Badbild, KONTUR } from "./Teile";
 
 /* ---------------------------------------------------------------------------
-   Das begehbare Musterbad: Raumansicht mit nummerierten Punkten, Grundriss,
-   Produktkarte und die sortierte Übersicht. Alles hängt an einer Auswahl:
-   Punkt, Grundriss und Liste zeigen immer dasselbe Produkt.
+   Das begehbare Musterbad auf der Badseite: Visualisierung mit nummerierten
+   Punkten, Grundriss, Produktkarte und die sortierte Übersicht. Alles hängt
+   an einer Auswahl: Punkt, Grundriss und Liste zeigen immer dasselbe Produkt.
 
-   Hat ein Bad eine Visualisierung, sitzen die Punkte darauf. Sonst steht
-   hier das gezeichnete Raummodell.
+   Raum und Stückliste kommen als Daten vom Server, damit jede Badseite nur
+   ihr eigenes Bad lädt.
 --------------------------------------------------------------------------- */
+
+const punkte = (p: P2[]) => p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
 function Form({ f }: { f: Planform }) {
   const stil = { stroke: f.linie ?? "#6b6459", strokeWidth: f.staerke ?? 1 };
   return f.offen ? <polyline fill="none" points={punkte(f.p)} {...stil} /> : <polygon fill={f.farbe} points={punkte(f.p)} {...stil} />;
 }
 
-function Grundriss({ m, z, zeilen, aktiv, waehle }: { m: Modell; z: Zeichnung; zeilen: Zeile[]; aktiv: number; waehle: (nr: number) => void }) {
-  const { b, t, tuer, fenster } = m.raum;
+function Grundriss({ m, raum, z, zeilen, aktiv, waehle }: { m: Modell; raum: Raum; z: Zeichnung; zeilen: Zeile[]; aktiv: number; waehle: (nr: number) => void }) {
+  const { b, t, tuer, fenster } = raum;
   const breite = tuer[1] - tuer[0];
   const d = 12;
   const meter = (cm: number) => `${(cm / 100).toLocaleString("de-DE", { minimumFractionDigits: 2 })} m`;
@@ -87,7 +89,7 @@ function Produktkarte({ p, anzahl, waehle }: { p: Zeile; anzahl: number; waehle:
           <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-lime px-1.5 text-anthrazit">{p.nr}</span>
           {p.kategorie}
         </p>
-        <h4 className="kopf mt-3 text-[1.35rem]">{p.name}</h4>
+        <h3 className="kopf mt-3 text-[1.35rem]">{p.name}</h3>
         {p.extra && <p className="mt-1.5 text-sm font-semibold">{p.extra}</p>}
         <dl className="mt-3 text-[0.95rem]">
           {daten.map(([t, w]) => (
@@ -117,18 +119,16 @@ function Produktkarte({ p, anzahl, waehle }: { p: Zeile; anzahl: number; waehle:
   );
 }
 
-export function Badraum({ m }: { m: Modell }) {
-  const z = useMemo(() => zeichne(m.raum), [m]);
-  const zeilen = useMemo(() => stueckliste(m), [m]);
+export function Badraum({ m, raum, zeilen }: { m: Modell; raum: Raum; zeilen: Zeile[] }) {
+  const z = useMemo(() => zeichne(raum), [raum]);
   const [aktiv, setAktiv] = useState(1);
   const buehne = useRef<HTMLDivElement>(null);
   const { x, y, b, h } = z.rahmen;
-  const bild = m.bild;
-  const verhaeltnis = bild ? 1.5 * bild.schnitt : b / h;
+  const verhaeltnis = 1.5 * m.bild.schnitt;
 
   /** Stelle eines Punkts im sichtbaren Ausschnitt, in Prozent */
   const stelle = (p: Zeile): P2 => {
-    if (bild && p.foto) return [(p.foto[0] - 50) / bild.schnitt + 50, p.foto[1]];
+    if (p.foto) return [(p.foto[0] - 50) / m.bild.schnitt + 50, p.foto[1]];
     const [px, py] = z.projiziere(p.punkt);
     return [((px - x) / b) * 100, ((py - y) / h) * 100];
   };
@@ -143,9 +143,9 @@ export function Badraum({ m }: { m: Modell }) {
   return (
     <div>
       <div className="grid scroll-mt-[84px] gap-5 lg:grid-cols-[minmax(0,1fr)_360px]" ref={buehne}>
-        <figure className={`flex flex-col rounded-foto bg-buehne lg:sticky lg:top-[84px] lg:self-start ${bild ? "overflow-hidden" : "p-3 sm:p-6"}`}>
+        <figure className="flex flex-col overflow-hidden rounded-foto bg-buehne lg:sticky lg:top-[84px] lg:self-start">
           <div className="relative m-auto w-full" style={{ aspectRatio: verhaeltnis, maxWidth: Math.round(720 * verhaeltnis) }}>
-            {bild ? <Foto bild={bild} sizes="(min-width: 1280px) 900px, 130vw" /> : <Raumbild titel={`Raummodell von Bad ${m.name}: ${m.text}`} z={z} />}
+            <Badbild m={m} sizes="(min-width: 1280px) 900px, 130vw" />
             {zeilen.map((p) => {
               const [links, oben] = stelle(p);
               const an = p.nr === aktiv;
@@ -165,17 +165,16 @@ export function Badraum({ m }: { m: Modell }) {
               );
             })}
           </div>
-          <figcaption className={`text-sm text-leise ${bild ? "bg-white pt-3" : "mt-3"}`}>
-            {bild ? "Visualisierung eines Musterbads, kein Foto. Einzelne Produkte können leicht abweichen, es gilt die Liste. " : "Musterbad als Raummodell, maßstäblich gezeichnet. Kein Foto. "}
-            Tippe auf eine Nummer.
+          <figcaption className="bg-white pt-3 text-sm text-leise">
+            Visualisierung eines Musterbads, kein Foto. Einzelne Produkte können leicht abweichen, es gilt die Liste. Tippe auf eine Nummer.
           </figcaption>
         </figure>
 
         <div className="flex flex-col gap-5">
           <Produktkarte anzahl={zeilen.length} p={zeilen[aktiv - 1]} waehle={setAktiv} />
           <figure className="rounded-foto bg-hell p-5">
-            <div className="mx-auto" style={{ maxWidth: m.raum.b > 200 ? 320 : 240 }}>
-              <Grundriss aktiv={aktiv} m={m} waehle={setAktiv} z={z} zeilen={zeilen} />
+            <div className="mx-auto" style={{ maxWidth: raum.b > 200 ? 320 : 240 }}>
+              <Grundriss aktiv={aktiv} m={m} raum={raum} waehle={setAktiv} z={z} zeilen={zeilen} />
             </div>
             <figcaption className="mt-2 text-sm text-leise">
               Grundriss {raummass(m)}, {flaeche(m)}. Gestrichelt: freie Fläche vor WC und Waschplatz.
@@ -184,24 +183,9 @@ export function Badraum({ m }: { m: Modell }) {
         </div>
       </div>
 
-      {m.ansichten && (
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2">
-          {m.ansichten.map((a) => (
-            <li key={a.src}>
-              <figure>
-                <div className="relative aspect-[3/2] overflow-hidden rounded-foto bg-buehne">
-                  <Foto bild={a} sizes="(min-width: 1280px) 620px, (min-width: 640px) 50vw, 100vw" />
-                </div>
-                <figcaption className="mt-2.5 text-sm text-leise">
-                  <span className="font-bold text-anthrazit">{a.titel}</span> · Visualisierung
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <h3 className="kopf mt-10 text-[1.6rem]">Alles in Bad {m.name}</h3>
+      <h3 className="kopf mt-10 text-[1.6rem]" id="produkte">
+        Alles in Bad {m.name}
+      </h3>
       <div className="mt-4 gap-x-10 md:columns-2 xl:columns-3">
         {KATEGORIEN.map((k) => {
           const teil = zeilen.filter((p) => p.kategorie === k);

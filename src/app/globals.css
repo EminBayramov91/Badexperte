@@ -71,7 +71,7 @@ select {
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.06;
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
 /* Preisschild mit Loch, wie es im Möbelhaus an der Ware hängt */
@@ -108,6 +108,35 @@ dialog::backdrop {
   background: rgb(28 30 31 / 0.7);
 }
 
+/* Hinter einem offenen Fenster rollt die Seite nicht mit; der Platz der
+   Bildlaufleiste bleibt frei, damit nichts zur Seite springt */
+html {
+  scrollbar-gutter: stable;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Fenster gehen weich auf, auf dem Telefon von unten */
+.blatt[open] {
+  animation: ein 0.28s ease-out both;
+}
+@media (max-width: 639px) {
+  .blatt[open] {
+    animation-name: blatt;
+  }
+}
+@keyframes blatt {
+  from {
+    transform: translateY(40px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 .ein {
   animation: ein 0.3s ease-out both;
 }
@@ -127,7 +156,8 @@ dialog::backdrop {
   html {
     scroll-behavior: auto;
   }
-  .ein {
+  .ein,
+  .blatt[open] {
     animation: none;
   }
 }
