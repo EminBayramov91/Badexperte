@@ -5,7 +5,8 @@ import { useState } from "react";
 import { ARTEN, AUSSTATTUNG_HINWEIS, KOLLEKTIONEN, MODELLE, PREISGRENZEN, euro, raumlabel, type Klasse } from "@/lib/katalog";
 import { FILTER_LEER, filtere, passtFilter, setze, zurKollektion } from "@/lib/projekt";
 
-import { FELD, Foto, KNOPF } from "./Teile";
+import { Auswahlfeld } from "./Auswahlfeld";
+import { Foto, KNOPF } from "./Teile";
 
 /** Suche im Kopf der Startseite: setzt die Filter der Kollektion */
 export function Suche() {
@@ -30,39 +31,25 @@ export function Suche() {
     <form className="rounded-foto bg-white p-4 shadow-[0_2px_14px_rgb(28_30_31/0.1)] sm:p-5" onSubmit={suchen}>
       <h2 className="kopf text-[1.35rem]">Finde dein Lieblingsbad.</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-semibold">
-          Wie groß ist dein Badezimmer?
-          <select className={`${FELD} mt-1 text-base font-medium`} onChange={(e) => setKlasse(e.target.value as Klasse | "")} value={klasse}>
-            <option value="">Weiß ich noch nicht</option>
-            {KOLLEKTIONEN.map((k) => (
-              <option key={k.klasse} value={k.klasse}>
-                {raumlabel(k.klasse)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm font-semibold">
-          Was wünschst du dir?
-          <select className={`${FELD} mt-1 text-base font-medium`} onChange={(e) => setArt(e.target.value)} value={art}>
-            <option value="">Noch offen</option>
-            {ARTEN.map((a) => (
-              <option key={a.wert} value={a.wert}>
-                {a.label === "Beides" ? "Dusche und Wanne" : a.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm font-semibold sm:col-span-2">
-          Dein Budget für die Ausstattung (optional)
-          <select className={`${FELD} mt-1 text-base font-medium`} onChange={(e) => setBis(Number(e.target.value))} value={bis}>
-            <option value={0}>Offen</option>
-            {PREISGRENZEN.map((p) => (
-              <option key={p} value={p}>
-                bis {euro(p)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Auswahlfeld
+          label="Wie groß ist dein Badezimmer?"
+          onWert={(w) => setKlasse(w as Klasse | "")}
+          optionen={[{ wert: "", label: "Weiß ich noch nicht" }, ...KOLLEKTIONEN.map((k) => ({ wert: k.klasse, label: raumlabel(k.klasse) }))]}
+          wert={klasse}
+        />
+        <Auswahlfeld
+          label="Was wünschst du dir?"
+          onWert={setArt}
+          optionen={[{ wert: "", label: "Noch offen" }, ...ARTEN.map((a) => ({ wert: a.wert, label: a.label === "Beides" ? "Dusche und Wanne" : a.label }))]}
+          wert={art}
+        />
+        <Auswahlfeld
+          className="sm:col-span-2"
+          label="Dein Budget für die Ausstattung (optional)"
+          onWert={(w) => setBis(Number(w))}
+          optionen={[{ wert: "0", label: "Offen" }, ...PREISGRENZEN.map((g) => ({ wert: String(g), label: `bis ${euro(g)}` }))]}
+          wert={String(bis)}
+        />
       </div>
       <button className={`${KNOPF} mt-4 w-full text-[1.05rem]`} type="submit">
         Passende Bäder entdecken

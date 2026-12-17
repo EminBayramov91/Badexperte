@@ -10,6 +10,7 @@ import { AUSSTATTUNG_HINWEIS, KOLLEKTIONEN, MODELLE, PREIS_FUSSNOTE, RAUMGROESSE
 import { kontaktAus, pruefeKontakt } from "@/lib/kontakt";
 import { arbeit, kontaktiere, merke, raumIst, setze, upgrade, useProjekt } from "@/lib/projekt";
 
+import { Auswahlfeld } from "./Auswahlfeld";
 import { Badbild, FELD, Foto, KNOPF, Kreuz } from "./Teile";
 
 /* ---------------------------------------------------------------------------
@@ -331,30 +332,16 @@ function Tafel({ zu, live, begonnen }: { zu: () => void; live: boolean; begonnen
       <h3 className="kopf text-[1.4rem]">Deine Projekttafel</h3>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-semibold">
-          Dein Wunschbad
-          <select className={`${FELD} mt-1 text-base font-medium`} onChange={(e) => setze({ modell: e.target.value })} value={p.modell}>
-            <option value="">Noch unentschieden</option>
-            {KOLLEKTIONEN.map((k) => (
-              <optgroup key={k.klasse} label={`${k.name}, ${k.groesse}`}>
-                {MODELLE.filter((x) => x.klasse === k.klasse).map((x) => (
-                  <option key={x.slug} value={x.slug}>
-                    Bad {x.name} ({x.art})
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm font-semibold">
-          Raumgröße
-          <select className={`${FELD} mt-1 text-base font-medium`} onChange={(e) => raumIst(e.target.value)} value={p.raum}>
-            <option>{RAUM_OFFEN}</option>
-            {RAUMGROESSEN.map((r) => (
-              <option key={r.label}>{r.label}</option>
-            ))}
-          </select>
-        </label>
+        <Auswahlfeld
+          label="Dein Wunschbad"
+          onWert={(w) => setze({ modell: w })}
+          optionen={[
+            { wert: "", label: "Noch unentschieden" },
+            ...KOLLEKTIONEN.flatMap((k) => MODELLE.filter((x) => x.klasse === k.klasse).map((x) => ({ wert: x.slug, label: `Bad ${x.name} (${x.art})`, gruppe: `${k.name}, ${k.groesse}` }))),
+          ]}
+          wert={p.modell}
+        />
+        <Auswahlfeld label="Raumgröße" onWert={raumIst} optionen={[RAUM_OFFEN, ...RAUMGROESSEN.map((r) => r.label)].map((r) => ({ wert: r, label: r }))} wert={p.raum} />
       </div>
 
       <div className="mt-4">

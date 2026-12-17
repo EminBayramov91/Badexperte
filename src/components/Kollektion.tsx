@@ -6,8 +6,9 @@ import { useState } from "react";
 import { ARTEN, KOLLEKTIONEN, MODELLE, PREISGRENZEN, SCHNITTE, STILE, euro, flaeche, groesse, kollektion, thema, type Klasse, type Merkmal, type Modell, type Schnitt, type Stil } from "@/lib/katalog";
 import { FILTER_LEER, VERGLEICH_MAX, favorit, filtere, mitMerkmal, oeffne, passtFilter, useProjekt, vergleichen } from "@/lib/projekt";
 
+import { Auswahlfeld } from "./Auswahlfeld";
 import { LiveKnopf } from "./Knoepfe";
-import { Badbild, CHIP, FELD, Herz, KNOPF, KONTUR, Klappenkopf, Kreuz, Marke, Schild, TEXTLINK } from "./Teile";
+import { Badbild, CHIP, Herz, KNOPF, KONTUR, Klappenkopf, Kreuz, Marke, Schild, TEXTLINK } from "./Teile";
 
 export function Herzknopf({ m, className = "" }: { m: Modell; className?: string }) {
   const { favoriten } = useProjekt();
@@ -68,17 +69,6 @@ export function Karte({ m, sizes = "(min-width: 1024px) 410px, (min-width: 640px
   );
 }
 
-function Auswahl({ label, wert, onWert, children }: { label: string; wert: string; onWert: (w: string) => void; children: React.ReactNode }) {
-  return (
-    <label className="block text-sm font-semibold">
-      {label}
-      <select className={`${FELD} mt-1 text-base font-medium`} onChange={(e) => onWert(e.target.value)} value={wert}>
-        {children}
-      </select>
-    </label>
-  );
-}
-
 const MERKMALE: { wert: Merkmal; label: string }[] = [
   { wert: "Hochschrank", label: "Mehr Stauraum (Hochschrank)" },
   { wert: "Bodengleiche Dusche", label: "Bodengleiche Dusche" },
@@ -117,30 +107,9 @@ export function Kollektion() {
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Auswahl label="Ausstattung bis" onWert={(w) => filtere({ preis: Number(w) })} wert={String(f.preis)}>
-          <option value="0">Alle</option>
-          {grenzen.map((p) => (
-            <option key={p} value={p}>
-              {euro(p)}
-            </option>
-          ))}
-        </Auswahl>
-        <Auswahl label="Dusche/Wanne" onWert={(w) => filtere({ art: w })} wert={f.art}>
-          <option value="">Egal</option>
-          {ARTEN.map((a) => (
-            <option key={a.wert} value={a.wert}>
-              {a.label}
-            </option>
-          ))}
-        </Auswahl>
-        <div className="col-span-2 md:col-span-1">
-          <Auswahl label="Stil" onWert={(w) => filtere({ stil: w as Stil | "" })} wert={f.stil}>
-            <option value="">Alle</option>
-            {STILE.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </Auswahl>
-        </div>
+        <Auswahlfeld label="Ausstattung bis" onWert={(w) => filtere({ preis: Number(w) })} optionen={[{ wert: "0", label: "Alle" }, ...grenzen.map((g) => ({ wert: String(g), label: euro(g) }))]} wert={String(f.preis)} />
+        <Auswahlfeld label="Dusche/Wanne" onWert={(w) => filtere({ art: w })} optionen={[{ wert: "", label: "Egal" }, ...ARTEN.map((a) => ({ wert: a.wert, label: a.label }))]} wert={f.art} />
+        <Auswahlfeld className="col-span-2 md:col-span-1" label="Stil" onWert={(w) => filtere({ stil: w as Stil | "" })} optionen={[{ wert: "", label: "Alle" }, ...STILE.map((s) => ({ wert: s, label: s }))]} wert={f.stil} />
       </div>
 
       <details className="group/klappe mt-3">
@@ -159,12 +128,7 @@ export function Kollektion() {
               ))}
             </div>
           </fieldset>
-          <Auswahl label="Grundriss" onWert={(w) => filtere({ schnitt: w as Schnitt | "" })} wert={f.schnitt}>
-            <option value="">Alle</option>
-            {SCHNITTE.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </Auswahl>
+          <Auswahlfeld label="Grundriss" onWert={(w) => filtere({ schnitt: w as Schnitt | "" })} optionen={[{ wert: "", label: "Alle" }, ...SCHNITTE.map((s) => ({ wert: s, label: s }))]} wert={f.schnitt} />
           <p className="text-[0.95rem] md:col-span-2">
             Dein Bad hat kein Fenster oder eine Dachschräge? Unsere Musterbäder haben ein Fenster und gerade Wände. Wir passen sie an deinen Raum an.{" "}
             <button className="font-semibold underline underline-offset-4" onClick={() => oeffne("live")} type="button">

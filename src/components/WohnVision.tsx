@@ -6,7 +6,8 @@ import { MODELLE, modell } from "@/lib/katalog";
 import { setze, useProjekt } from "@/lib/projekt";
 
 import { TerminKnopf } from "./Knoepfe";
-import { Badbild, FELD, Marke } from "./Teile";
+import { Auswahlfeld } from "./Auswahlfeld";
+import { Badbild, Marke } from "./Teile";
 
 /* WohnVision, Stand Vorschau: eigenes Foto neben dem Wunschbad. Das Foto
    bleibt im Browser, es wird nichts hochgeladen und nichts berechnet. */
@@ -56,16 +57,10 @@ export function WohnVision() {
         )}
       </div>
       <div>
-        <label className="mb-2 flex items-center gap-2 font-bold">
+        <div className="mb-2 flex items-center gap-2 font-bold">
           <span className="shrink-0">Dein Wunschbad:</span>
-          <select aria-label="Wunschbad für die Gegenüberstellung" className={`${FELD} font-semibold`} onChange={(e) => setze({ modell: e.target.value })} value={m.slug}>
-            {MODELLE.map((x) => (
-              <option key={x.slug} value={x.slug}>
-                Bad {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          <Auswahlfeld ansage="Wunschbad für die Gegenüberstellung" className="min-w-0 flex-1" onWert={(w) => setze({ modell: w })} optionen={MODELLE.map((x) => ({ wert: x.slug, label: `Bad ${x.name}` }))} schrift="font-semibold" wert={m.slug} />
+        </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-foto">
           <Badbild m={m} sizes="(min-width: 1024px) 420px, 100vw" />
           <Marke>Visualisierung, nicht dein Raum</Marke>
