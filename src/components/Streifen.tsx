@@ -53,10 +53,10 @@ export function Streifen({ name, children, className = "gap-3 sm:gap-4", unten }
           <div className="min-w-0">{unten}</div>
           {pfeile && (
             <div className="flex shrink-0 gap-2">
-              <button aria-label={`${name}: zurück`} className={PFEIL} disabled={!rand.links} onClick={() => schiebe(-1)} type="button">
+              <button aria-label={`${name}: zurück`} className={PFEIL} data-pfeil="-1" disabled={!rand.links} onClick={() => schiebe(-1)} type="button">
                 <Pfeil links />
               </button>
-              <button aria-label={`${name}: weiter`} className={PFEIL} disabled={!rand.rechts} onClick={() => schiebe(1)} type="button">
+              <button aria-label={`${name}: weiter`} className={PFEIL} data-pfeil="1" disabled={!rand.rechts} onClick={() => schiebe(1)} type="button">
                 <Pfeil />
               </button>
             </div>

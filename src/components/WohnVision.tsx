@@ -57,9 +57,9 @@ export function WohnVision() {
         )}
       </div>
       <div>
-        <div className="mb-2 flex items-center gap-2 font-bold">
+        <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-bold">
           <span className="shrink-0">Dein Wunschbad:</span>
-          <Auswahlfeld ansage="Wunschbad für die Gegenüberstellung" className="min-w-0 flex-1" onWert={(w) => setze({ modell: w })} optionen={MODELLE.map((x) => ({ wert: x.slug, label: `Bad ${x.name}` }))} schrift="font-semibold" wert={m.slug} />
+          <Auswahlfeld ansage="Wunschbad für die Gegenüberstellung" className="min-w-[9.5rem] flex-1" onWert={(w) => setze({ modell: w })} optionen={MODELLE.map((x) => ({ wert: x.slug, label: `Bad ${x.name}` }))} schrift="font-semibold" wert={m.slug} />
         </div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-foto">
           <Badbild m={m} sizes="(min-width: 1024px) 420px, 100vw" />

@@ -8,6 +8,7 @@ import { Galerie } from "@/components/Galerie";
 import { Fragen } from "@/components/Klappen";
 import { LiveKnopf, TerminKnopf } from "@/components/Knoepfe";
 import { Herzknopf, Karte, Vergleichshaken } from "@/components/Kollektion";
+import { DatenBad } from "@/components/Seitendaten";
 import { ABSCHNITT, Ausstattungspreis, KONTUR, RAHMEN, TEXTLINK } from "@/components/Teile";
 import { BEITRAEGE, fragenZu } from "@/lib/badwissen";
 import { AUSSTATTUNG_HINWEIS, MODELLE, euro, flaeche, freigegeben, groesse, kollektion, modell, preis, raummass } from "@/lib/katalog";
@@ -62,6 +63,7 @@ export default async function Badseite({ params }: { params: Promise<{ slug: str
 
   return (
     <main id="inhalt">
+      <DatenBad bild={m.bild} fragen={fragenZu(m)} name={m.name} slug={m.slug} />
       <div className={`${RAHMEN} pb-12 pt-3 sm:pb-16`}>
         <Link className={TEXTLINK} href="/#kollektion">
           Zur Badkollektion

@@ -24,3 +24,22 @@ export function kontaktAus(text: string): { erreichbar?: string; plz?: string } 
   /* „10000“ ohne weiteres Wort ist eher ein Budget als ein Ort */
   return { ...(erreichbar ? { erreichbar } : {}), ...(plz && !plz.endsWith("000") ? { plz } : {}) };
 }
+
+/** Die Antwort auf „Wie heißt du?“: „Anna Test“ oder „Anna Test, 60316, 069 1234567“. Leer, wenn es kein Name sein kann. */
+export function nameAus(text: string): string {
+  const { erreichbar, plz } = kontaktAus(text);
+  let rest = text;
+  for (const teil of [erreichbar, plz]) if (teil) rest = rest.replace(teil, " , ");
+  const erster = rest
+    .split(/[,;\n]/)
+    .map((t) => t.trim())
+    .find(Boolean);
+  if (!erster) return "";
+  const name = erster
+    .replace(/^(?:ich bin|ich heiße|mein name ist|name)\b:?\s*/i, "")
+    .replace(/\s+(?:tel|telefon|handy|mobil|e-?mail|mail|plz)\b[.:]?$/i, "")
+    .replace(/[.!]+$/, "")
+    .trim();
+  if (!/^\p{L}[\p{L}'’. -]*$/u.test(name) || name.split(/\s+/).length > 6) return "";
+  return /(?:^|\s)(?:nicht|nein|nee|nö|kein\p{L}*|ja|ok|okay|egal|später|warum|wieso|wozu|hallo|danke|dusche|wanne|badewanne)(?=\s|$)/iu.test(name) ? "" : name;
+}

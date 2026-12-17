@@ -32,7 +32,7 @@ export interface Posten {
 }
 
 export interface Raumdaten {
-  /** Zweiter Blick und Detail, stehen in der Galerie der Badseite */
+  /** Zweiter Blick und zwei Details, stehen in der Galerie der Badseite */
   ansichten: (Bild & { titel: string })[];
   raum: Raum;
   posten: Posten[];
@@ -61,6 +61,7 @@ const RAEUME: Record<string, Raumdaten> = {
     ansichten: [
       { src: "/bilder/musterbad/luna-blick2.webp", titel: "Blick zur Tür", alt: "Visualisierung von Bad Luna, Blick zur Tür: Waschtisch mit Lichtspiegel rechts, Handtuchhalter links" },
       { src: "/bilder/musterbad/luna-detail.webp", titel: "Der Waschplatz", alt: "Visualisierung von Bad Luna: Waschtisch mit Armatur und Lichtspiegel aus der Nähe, dahinter die Dusche" },
+      { src: "/bilder/musterbad/luna-detail2.webp", titel: "Die Eckdusche", alt: "Visualisierung von Bad Luna: Eckdusche mit weißer Duschwanne, Falttüren aus Glas und sandfarbenen Wandplatten" },
     ],
     raum: {
       b: 150,
@@ -109,6 +110,7 @@ const RAEUME: Record<string, Raumdaten> = {
     ansichten: [
       { src: "/bilder/musterbad/emma-blick2.webp", titel: "Blick auf den Waschplatz", alt: "Visualisierung von Bad Emma, Blick auf den Waschplatz: weißer Waschtisch mit Lichtspiegel, rechts das WC unter dem Fenster" },
       { src: "/bilder/musterbad/emma-detail.webp", titel: "Platz in der Schublade", alt: "Visualisierung von Bad Emma: Waschtisch aus der Nähe, die obere Schublade steht offen" },
+      { src: "/bilder/musterbad/emma-detail2.webp", titel: "Die Eckdusche", alt: "Visualisierung von Bad Emma: Eckdusche mit weißer Duschwanne, Falttüren aus Glas, Kopfbrause und Handbrause" },
     ],
     raum: {
       b: 200,
@@ -154,6 +156,7 @@ const RAEUME: Record<string, Raumdaten> = {
     ansichten: [
       { src: "/bilder/musterbad/sofia-blick2.webp", titel: "Blick zur Tür", alt: "Visualisierung von Bad Sofia, Blick zur Tür: Schrank und Waschtisch in Eichendekor links, WC rechts" },
       { src: "/bilder/musterbad/sofia-detail.webp", titel: "Duschen in der Wanne", alt: "Visualisierung von Bad Sofia: Handbrause und Armatur über der Wanne, links die Glaswand" },
+      { src: "/bilder/musterbad/sofia-detail2.webp", titel: "Der Waschplatz", alt: "Visualisierung von Bad Sofia: Waschtisch mit Lichtspiegel und Unterschrank in Eichendekor, dahinter der Schrank neben der Wanne" },
     ],
     raum: {
       b: 200,
@@ -200,6 +203,7 @@ const RAEUME: Record<string, Raumdaten> = {
     ansichten: [
       { src: "/bilder/musterbad/nora-blick2.webp", titel: "Blick zur Tür", alt: "Visualisierung von Bad Nora, Blick zur Tür: Hochschrank und Handtuchhalter links, Waschtisch mit Lichtspiegel rechts" },
       { src: "/bilder/musterbad/nora-detail.webp", titel: "Die Regendusche", alt: "Visualisierung von Bad Nora: Kopfbrause, Handbrause und Thermostat hinter der Glaswand" },
+      { src: "/bilder/musterbad/nora-detail2.webp", titel: "Der Waschplatz", alt: "Visualisierung von Bad Nora: Waschtisch mit Lichtspiegel und sandfarbenem Unterschrank, rechts die Glaswand der Dusche" },
     ],
     raum: {
       b: 200,
@@ -245,6 +249,7 @@ const RAEUME: Record<string, Raumdaten> = {
     ansichten: [
       { src: "/bilder/musterbad/isabella-blick2.webp", titel: "Waschplatz und Wanne", alt: "Visualisierung von Bad Isabella: langer Waschtisch mit Lichtspiegel, daneben die Wanne unter dem Fenster" },
       { src: "/bilder/musterbad/isabella-detail.webp", titel: "Dusche mit Lichtnische", alt: "Visualisierung von Bad Isabella: Kopfbrause, Handbrause und beleuchtete Wandnische in der Dusche" },
+      { src: "/bilder/musterbad/isabella-detail2.webp", titel: "Dusch-WC und Schrank", alt: "Visualisierung von Bad Isabella: wandhängendes Dusch-WC, rechts der Schrank in hellem Eichendekor, links die Dusche" },
     ],
     raum: {
       b: 300,
@@ -299,6 +304,7 @@ const RAEUME: Record<string, Raumdaten> = {
     ansichten: [
       { src: "/bilder/musterbad/victoria-blick2.webp", titel: "Wanne am Fenster", alt: "Visualisierung von Bad Victoria: lange Wanne am Fenster mit Handbrause, rechts das Dusch-WC" },
       { src: "/bilder/musterbad/victoria-detail.webp", titel: "Waschplatz für zwei", alt: "Visualisierung von Bad Victoria: Doppelwaschtisch mit zwei Armaturen und Lichtspiegel aus der Nähe" },
+      { src: "/bilder/musterbad/victoria-detail2.webp", titel: "Die bodengleiche Dusche", alt: "Visualisierung von Bad Victoria: bodengleiche Dusche mit Glaswand, Kopfbrause und beleuchteter Wandnische" },
     ],
     raum: {
       b: 300,

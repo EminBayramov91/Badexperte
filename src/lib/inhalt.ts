@@ -101,7 +101,7 @@ const W = "/bilder/wissen/";
 export const WISSEN: Artikel[] = [
   {
     id: "wissen-kosten",
-    titel: "Was kostet eine Badsanierung?",
+    titel: "Was kostet eine Bad\u00ADsanierung?",
     anriss: "Ausstattung, Einbau und was nicht im Paket ist.",
     bild: { src: `${W}kosten.webp`, alt: "Grundriss, Fliesenmuster, Armatur und Taschenrechner auf einem Tisch" },
     abschnitte: [
@@ -194,7 +194,7 @@ export const WISSEN: Artikel[] = [
   },
   {
     id: "wissen-altbau",
-    titel: "Badsanierung im Altbau",
+    titel: "Bad\u00ADsanierung im Altbau",
     anriss: "Schiefe Wände, Holzbalken, alte Leitungen.",
     bild: { src: `${W}altbau.webp`, alt: "Entkerntes Altbaubad mit offenen Wänden und alten Rohren" },
     abschnitte: [
@@ -232,7 +232,7 @@ export const WISSEN: Artikel[] = [
   },
   {
     id: "wissen-ablauf",
-    titel: "Was passiert bei einer Badsanierung?",
+    titel: "Was passiert bei einer Bad\u00ADsanierung?",
     anriss: "Die sieben Arbeiten vom Rückbau bis zur Übergabe.",
     bild: { src: `${W}ablauf.webp`, alt: "Bad im Umbau: Vorwand, offene Leitungen und neuer Estrich" },
     abschnitte: [

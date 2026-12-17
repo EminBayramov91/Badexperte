@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Gabarito, Instrument_Sans } from "next/font/google";
 
 import { Anker } from "@/components/Anker";
+import { MausZiehen } from "@/components/MausZiehen";
 import { NurWebsite } from "@/components/NurWebsite";
 import { Projektfenster } from "@/components/Projektfenster";
 import { Fusszeile, Kopfzeile } from "@/components/Rahmen";
@@ -50,6 +51,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
           <Vergleichsleiste />
           <Projektfenster />
           <Anker />
+          <MausZiehen />
         </NurWebsite>
         <SanfteKlappen />
       </body>

@@ -7,7 +7,7 @@ import { ANGABEN, ARBEITEN, enthalten, wunsch } from "@/lib/auswahl";
 import { FRAGEN, SCHNELLWUENSCHE, abweichung, naechste, verstehe, vorschlaege, type FrageId } from "@/lib/gespraech";
 import { DATENSCHUTZ, TELEFON, TELEFON_LINK, TERMIN } from "@/lib/inhalt";
 import { AUSSTATTUNG_HINWEIS, KOLLEKTIONEN, MODELLE, PREIS_FUSSNOTE, RAUMGROESSEN, RAUM_OFFEN, euro, freigegeben, groesse, modell, preis, type Bild } from "@/lib/katalog";
-import { kontaktAus, pruefeKontakt } from "@/lib/kontakt";
+import { kontaktAus, nameAus, pruefeKontakt } from "@/lib/kontakt";
 import { arbeit, kontaktiere, merke, raumIst, setze, upgrade, useProjekt } from "@/lib/projekt";
 
 import { Auswahlfeld } from "./Auswahlfeld";
@@ -82,9 +82,9 @@ function Gespraech({ zurTafel }: { zurTafel: () => void }) {
     }
     let v = verstehe(text);
     /* Auf die Frage nach dem Namen reicht die blanke Antwort; „Sofia Steinmann“ wählt dann weder Bad noch Stil */
-    if (id === "name" && !v.kontakt.name && !v.antwort && !v.wuensche.length && !/[\d@?,]|\b(?:nicht|nein|kein)/i.test(text) && text.split(/\s+/).length <= 4) {
-      const n = text.replace(/^ich bin\s+/i, "");
-      v = { beratung: {}, wuensche: [], kontakt: { name: n }, worte: [n] };
+    if (id === "name" && !v.kontakt.name && !v.antwort && !v.wuensche.length && !text.includes("?")) {
+      const n = nameAus(text);
+      if (n) v = { beratung: {}, wuensche: [], kontakt: { name: n }, worte: [] };
     }
     const { name, plz, erreichbar } = { ...kontaktAus(text), ...v.kontakt };
     if (name || plz || erreichbar) kontaktiere({ ...(name ? { name } : {}), ...(plz ? { plz } : {}), ...(erreichbar ? { erreichbar } : {}) });
@@ -94,10 +94,10 @@ function Gespraech({ zurTafel }: { zurTafel: () => void }) {
     if (v.bild) setThema({ bild: v.bild, titel: "Beispielbild" });
     else if (v.modell || Object.keys(v.beratung).length) setThema(null);
 
-    const notiert = [...new Set([name, ...v.worte])].filter(Boolean).join(", ");
-    const gemerkt = notiert || plz || erreichbar ? `Notiert: ${notiert || [plz, erreichbar].filter(Boolean).join(", ")}.` : "";
+    const notiert = [...new Set([name, ...v.worte, plz && `Postleitzahl ${plz}`, erreichbar])].filter(Boolean).join(", ");
+    const gemerkt = notiert ? `Notiert: ${notiert}.` : "";
     const hilfe =
-      id === "plz" ? "Das habe ich nicht erkannt. Die Postleitzahl hat fünf Ziffern." : id === "erreichbar" ? "Das habe ich nicht erkannt. Schreib eine Telefonnummer oder eine E-Mail-Adresse." : "Das kann ich nicht zuordnen. Schreib zum Beispiel: „6 m², Badewanne, bis 15.000 €“. Alles andere klären wir beim Vor-Ort-Termin.";
+      id === "name" ? "Deinen Namen brauchen wir nur für die Rückmeldung. Schreib ihn hier oder trag ihn später in der Projekttafel ein." : id === "plz" ? "Das habe ich nicht erkannt. Die Postleitzahl hat fünf Ziffern." : id === "erreichbar" ? "Das habe ich nicht erkannt. Schreib eine Telefonnummer oder eine E-Mail-Adresse." : "Das kann ich nicht zuordnen. Schreib zum Beispiel: „6 m², Badewanne, bis 15.000 €“. Alles andere klären wir beim Vor-Ort-Termin.";
     schreibe({ von: "berater", text: frage }, { von: "du", text }, { von: "berater", text: [v.antwort, gemerkt].filter(Boolean).join(" ") || hilfe });
     setEingabe("");
   };

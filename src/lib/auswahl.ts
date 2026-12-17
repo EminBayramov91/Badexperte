@@ -61,7 +61,7 @@ export const WUENSCHE: Wunsch[] = [
   },
   {
     label: "Barrierearmut",
-    kurz: "Haltegriffe, Sitz, Bewegungsfläche",
+    kurz: "Haltegriffe, Sitz, Bewegungs\u00ADfläche",
     text: "Haltegriffe, Sitz und geeignete Bewegungsflächen. Ob dein Bad bestimmte Normen erfüllen kann, klären wir vor Ort.",
     vorteil: "Leichterer und sichererer Zugang.",
     bild: { src: `${E}komfort.jpg`, alt: "Bad mit schwellenloser Dusche, Haltegriffen und Hocker", fokus: "60% 50%" },

@@ -5,6 +5,7 @@ import { Arbeiten, Erweiterungen } from "@/components/Auswahl";
 import { Fragen } from "@/components/Klappen";
 import { LiveKnopf, TerminKnopf } from "@/components/Knoepfe";
 import { Kollektion } from "@/components/Kollektion";
+import { DatenStart } from "@/components/Seitendaten";
 import { Streifen } from "@/components/Streifen";
 import { Klassen, Suche } from "@/components/Suche";
 import { ABSCHNITT, Badbild, Foto, KNOPF, KONTUR, Klappenkopf, RAHMEN, Schild, TEXTLINK, Titel } from "@/components/Teile";
@@ -60,6 +61,7 @@ function HeroBad({ slug, sizes, className, zuerst = false }: { slug: string; siz
 export default function Startseite() {
   return (
     <main id="inhalt">
+      <DatenStart fragen={FAQ} />
       {/* ---------------- Hero mit Suche ---------------- */}
       <section className="bg-hell">
         <div className={`${RAHMEN} grid gap-x-12 gap-y-6 pb-8 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:grid-rows-[auto_1fr] lg:pb-12 lg:pt-10`}>

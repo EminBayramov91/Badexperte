@@ -119,7 +119,7 @@ export function Themenband() {
       role="group"
     >
       <ul
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 [scroll-padding-inline:1rem] [scrollbar-width:none] sm:gap-5 sm:px-6 sm:[scroll-padding-inline:1.5rem] min-[1328px]:px-[calc((100%-80rem)/2)] min-[1328px]:[scroll-padding-inline:calc((100%-80rem)/2)] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 [scroll-padding-inline:1rem] [scrollbar-width:none] sm:gap-5 sm:px-6 sm:[scroll-padding-inline:1.5rem] min-[83rem]:px-[calc((100%-80rem)/2)] min-[83rem]:[scroll-padding-inline:calc((100%-80rem)/2)] [&::-webkit-scrollbar]:hidden"
         onScroll={gescrollt}
         onTouchStart={() => {
           ziel.current = null;
@@ -155,7 +155,7 @@ export function Themenband() {
         })}
       </ul>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4">
-        <button aria-label="Vorheriges Thema" className={BEDIENUNG} onClick={() => blaettere(-1)} type="button">
+        <button aria-label="Vorheriges Thema" className={BEDIENUNG} data-pfeil="-1" onClick={() => blaettere(-1)} type="button">
           <Pfeil links />
         </button>
         <div className="flex">
@@ -172,7 +172,7 @@ export function Themenband() {
             </button>
           ))}
         </div>
-        <button aria-label="Nächstes Thema" className={BEDIENUNG} onClick={() => blaettere(1)} type="button">
+        <button aria-label="Nächstes Thema" className={BEDIENUNG} data-pfeil="1" onClick={() => blaettere(1)} type="button">
           <Pfeil />
         </button>
         <button className={`${BEDIENUNG} w-28`} onClick={() => setLaeuft(!laeuft)} type="button">
